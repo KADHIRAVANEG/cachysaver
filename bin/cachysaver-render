@@ -18,28 +18,17 @@ trap cleanup EXIT
 trap 'exit 0' INT TERM HUP
 stty -echo -icanon min 0 time 0
 printf '\033[?1049h\033[?25l\033[2J\033[H'
-args=(--input-file "$art" --random-effect --frame-rate "${cfg[4]}")
-if [[ -n ${cfg[2]} ]]; then
-  IFS=, read -r -a included <<< "${cfg[2]}"
-  IFS=, read -r -a excluded <<< "${cfg[3]}"
-  effects=()
-  for candidate in "${included[@]}"; do
-    blocked=false
-    for deny in "${excluded[@]}"; do [[ $candidate != "$deny" ]] || blocked=true; done
-    $blocked || effects+=("$candidate")
-  done
-  (( ${#effects[@]} )) || { echo 'cachysaver: all included effects were excluded' >&2; exit 2; }
-  args+=(--include-effects "${effects[@]}")
-elif [[ -n ${cfg[3]} ]]; then
-  IFS=, read -r -a effects <<< "${cfg[3]}"
-  args+=(--exclude-effects "${effects[@]}")
-fi
+mapfile -d '' -t effects < <("$bin_dir/cachysaver-effects" --null)
+(( ${#effects[@]} )) || { echo 'cachysaver: no TTE effects available' >&2; exit 2; }
 while :; do
-  tte "${args[@]}" & child=$!
-  while kill -0 "$child" 2>/dev/null; do
+  mapfile -t deck < <(printf '%s\n' "${effects[@]}" | shuf)
+  for effect in "${deck[@]}"; do
+    tte --input-file "$art" --frame-rate "${cfg[4]}" --canvas-width 0 --canvas-height 0 --reuse-canvas --anchor-canvas c --anchor-text c --no-eol --no-restore-cursor "$effect" & child=$!
+    while kill -0 "$child" 2>/dev/null; do
+      if IFS= read -rsn1 -t 0.1 key </dev/tty && [[ -n $key ]]; then exit 0; fi
+    done
+    wait "$child" || exit $?
+    child=''
     if IFS= read -rsn1 -t 0.1 key </dev/tty && [[ -n $key ]]; then exit 0; fi
   done
-  wait "$child" || exit $?
-  child=''
-  if IFS= read -rsn1 -t 0.1 key </dev/tty && [[ -n $key ]]; then exit 0; fi
 done

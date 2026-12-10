@@ -1,6 +1,6 @@
 # CachySaver
 
-A terminal screensaver for CachyOS + niri, inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and powered by [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects). It runs random effects on a user-editable ASCII logo until input resumes. It is an independent community project.
+A terminal screensaver for CachyOS + niri, inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and powered by [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects). It shuffles the full TTE effect set and plays every eligible effect once before reshuffling. With TTE 0.15.0 and the default config, that is all 37 effects in Omarchy's `ttfx` set. It is an independent community project.
 
 ## Requirements
 
@@ -35,9 +35,10 @@ If you want to wire swayidle yourself, copy [config/swayidle.conf.example](confi
 cachysaver                 # start now
 cachysaver --stop          # stop all instances (also used by swayidle resume)
 cachysaver --status
+cachysaver --list-effects  # show the active rotation
 ```
 
-Edit `~/.config/cachysaver/config.toml`. Use `ascii_art_path` to point at another text file, or edit `~/.config/cachysaver/branding/screensaver.txt`. `included_effects` and `excluded_effects` control TTE's random pool; `dev_worm` is excluded by default. `outputs = "primary"` targets the currently focused output; `"all"` starts one terminal per connected niri output. `frame_rate` controls TTE speed. After changing `idle_timeout`, rerun `./install.sh --integrate` to regenerate swayidle's timeout line, then restart swayidle or log out and back in.
+Edit `~/.config/cachysaver/config.toml`. Use `ascii_art_path` to point at another text file, or edit `~/.config/cachysaver/branding/screensaver.txt`. `included_effects` and `excluded_effects` filter the rotation; `dev_worm` is excluded by default for compatibility with older TTE versions. TTE 0.15.0 does not include it, so all 37 current effects play. The effect list is discovered from the installed `tte --help`, so it follows TTE upgrades. `outputs = "primary"` targets the currently focused output; `"all"` starts one terminal per connected niri output. `frame_rate` controls TTE speed. After changing `idle_timeout`, rerun `./install.sh --integrate` to regenerate swayidle's timeout line, then restart swayidle or log out and back in.
 
 On a missing TTE dependency, `cachysaver` prints its install commands. Without a supported terminal, it runs directly in the current interactive TTY. Press any key to exit the terminal renderer if swayidle's resume command is unavailable. The renderer hides the cursor while active and restores it on exit. `systemd-inhibit` holds a sleep block while the screensaver terminal runs, then releases it when the process exits. Because a screensaver is not a lock screen, it should not be used as one.
 

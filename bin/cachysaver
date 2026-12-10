@@ -15,8 +15,10 @@ case ${1:-} in
   --status)
     if [[ -s $pid_file ]] && kill -0 "$(cat "$pid_file")" 2>/dev/null; then echo running; else echo stopped; fi
     exit 0 ;;
+  --list-effects)
+    exec "$bin_dir/cachysaver-effects" --list ;;
   '') ;;
-  *) echo 'usage: cachysaver [--stop|--status]' >&2; exit 2 ;;
+  *) echo 'usage: cachysaver [--stop|--status|--list-effects]' >&2; exit 2 ;;
 esac
 command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
 command -v systemd-inhibit >/dev/null || { echo 'cachysaver: systemd-inhibit is required' >&2; exit 127; }
