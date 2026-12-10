@@ -237,7 +237,82 @@ def mosaic(lines: list[str], progress: float, columns: int, rows: int) -> str:
     return encode(canvas, styles)
 
 
-DRAW = {"cachy_radiance": radiance, "cachy_signal": signal, "cachy_prism": prism, "cachy_mosaic": mosaic}
+def butterfly_mask() -> list[tuple[int, int]]:
+    """Full upper and lower wings; their cells become the letter cells."""
+    outline = ((-5, 7, 9), (-4, 4, 11), (-3, 2, 11), (-2, 1, 10),
+               (-1, 1, 8), (0, 2, 6), (1, 2, 7), (2, 3, 9),
+               (3, 4, 9), (4, 5, 7))
+    points = [(0, y) for y in range(-4, 5)]
+    for y, inner, outer in outline:
+        for distance in range(inner, outer + 1):
+            points.extend(((-distance, y), (distance, y)))
+    return points
+
+
+BUTTERFLY_MASK = butterfly_mask()
+
+
+def letter_groups(lines: list[str]) -> list[list[tuple[int, int, str]]]:
+    """Find FIGlet letter columns, separated by one or more blank columns."""
+    width = max(map(len, lines), default=0)
+    active = [x for x in range(width) if any(x < len(line) and line[x] != " " for line in lines)]
+    groups: list[list[tuple[int, int, str]]] = []
+    previous = -2
+    for x in active:
+        if x > previous + 1:
+            groups.append([])
+        for y, line in enumerate(lines):
+            if x < len(line) and line[x] != " ":
+                groups[-1].append((x, y, line[x]))
+        previous = x
+    return groups
+
+
+def butterfly(lines: list[str], progress: float, columns: int, rows: int) -> str:
+    width, height, canvas, styles = make_canvas(columns, rows)
+    art_width = max(map(len, lines), default=0)
+    x0, y0 = (width - art_width) // 2, (height - len(lines)) // 2
+    groups = letter_groups(lines)
+    slot = 0.82 / max(len(groups), 1)
+    fade = max(0.0, (progress - 0.94) / 0.06)
+
+    for group_index, cells in enumerate(groups):
+        local = (progress - 0.04 - group_index * slot) / slot
+        if not cells or local < 0:
+            continue
+        left = min(x for x, _, _ in cells)
+        right = max(x for x, _, _ in cells)
+        center_x = x0 + (left + right) / 2
+        if local >= 1:
+            for x, y, char in cells:
+                if fade <= noise(x, y, 34):
+                    put(canvas, styles, x0 + x, y0 + y, char, 3 + group_index % 4)
+            continue
+        start_y = max(7, y0 - 8)
+        flap = 0.75 + 0.25 * abs(math.sin(local * math.tau * 1.5))
+        merge = max(0.0, min(1.0, (local - 0.48) / 0.52))
+        merge = merge * merge * (3 - 2 * merge)
+        particle_count = max(len(BUTTERFLY_MASK), len(cells))
+        for index in range(particle_count):
+            wing_x, wing_y = BUTTERFLY_MASK[index % len(BUTTERFLY_MASK)]
+            x, y, char = cells[index % len(cells)]
+            start_x = center_x + wing_x * flap
+            target_x, target_y = x0 + x, y0 + y
+            px = round(start_x + (target_x - start_x) * merge)
+            py = round(start_y + wing_y + (target_y - start_y - wing_y) * merge)
+            if merge < 0.72:
+                shown = "┃" if wing_x == 0 else "◆" if abs(wing_x) in (6, 7) and wing_y in (-3, 2) else "█"
+            else:
+                shown = char
+            color = 3 + (group_index + (1 if wing_x > 0 and merge < 0.72 else 0)) % 4
+            put(canvas, styles, px, py, shown, color)
+        if merge < 0.3:
+            put(canvas, styles, round(center_x - 1), start_y - 6, "╱", 3 + group_index % 4)
+            put(canvas, styles, round(center_x + 1), start_y - 6, "╲", 3 + (group_index + 1) % 4)
+    return encode(canvas, styles)
+
+DRAW = {"cachy_radiance": radiance, "cachy_signal": signal, "cachy_prism": prism,
+        "cachy_mosaic": mosaic, "cachy_butterfly": butterfly}
 
 
 def main() -> None:
@@ -245,15 +320,16 @@ def main() -> None:
     parser.add_argument("--effect", choices=DRAW, required=True)
     parser.add_argument("--input-file", type=Path, required=True)
     parser.add_argument("--frame-rate", type=int, default=30)
-    parser.add_argument("--duration", type=float, default=7.0)
+    parser.add_argument("--duration", type=float)
     args = parser.parse_args()
-    if args.frame_rate < 1 or args.duration <= 0:
+    duration = args.duration if args.duration is not None else 12.0 if args.effect == "cachy_butterfly" else 7.0
+    if args.frame_rate < 1 or duration <= 0:
         parser.error("frame rate and duration must be positive")
     lines = args.input_file.read_text(errors="replace").splitlines()
     if not any(line.strip() for line in lines):
         parser.error("input art is empty")
     fps = min(args.frame_rate, 60)
-    frames = max(2, math.ceil(args.duration * fps))
+    frames = max(2, math.ceil(duration * fps))
     draw = DRAW[args.effect]
     start = time.monotonic()
     sys.stdout.write("\x1b[2J")
