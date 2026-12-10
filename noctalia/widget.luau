@@ -3,7 +3,7 @@ local enabled = true
 local function paint()
   barWidget.setGlyph(enabled and "device-desktop-filled" or "device-desktop")
   barWidget.setText("")
-  barWidget.setGlyphColor(enabled and "#4DFF45" or "on_surface")
+  barWidget.setGlyphColor(enabled and "primary" or "on_surface")
   barWidget.setTooltip(enabled and "CachySaver on · click to turn off automatic animations" or "CachySaver off · click to turn on automatic animations")
 end
 
