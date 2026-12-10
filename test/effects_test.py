@@ -10,7 +10,7 @@ from unittest.mock import patch
 root = Path(__file__).resolve().parents[1]
 art = root / "branding/screensaver.txt"
 names = subprocess.check_output([root / "bin/cachysaver-effects", "--list"], text=True).splitlines()
-assert len(names) == len(set(names)) == 45, f"expected 45 unique effects, got {len(names)}"
+assert len(names) == len(set(names)) == 46, f"expected 46 unique effects, got {len(names)}"
 assert names.count("cachy_halo") == 1
 assert names.count("cachy_tide") == 1
 assert names.count("cachy_radiance") == 1
@@ -19,6 +19,7 @@ assert names.count("cachy_prism") == 1
 assert names.count("cachy_mosaic") == 1
 assert names.count("cachy_butterfly") == 1
 assert names.count("cachy_aurora") == 1
+assert names.count("cachy_drive") == 1
 halo = subprocess.run(
     [root / "bin/cachysaver-halo", "--input-file", art, "--frame-rate", "20", "--duration", "0.1"],
     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=5,
@@ -42,9 +43,11 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-colors-") as temp:
     with patch.dict("os.environ", {"XDG_CONFIG_HOME": temp}):
         assert motion["color_styles"]()[3] == "\x1b[1;36m"
 plain = lambda value: re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", value)
-for effect in ("cachy_radiance", "cachy_signal", "cachy_prism", "cachy_mosaic", "cachy_butterfly", "cachy_aurora"):
+drive_early = plain(motion["drive"](["ABC"], 0.3, 120, 45))
+assert "▀" in drive_early and "ABC" not in drive_early
+for effect in ("cachy_radiance", "cachy_signal", "cachy_prism", "cachy_mosaic", "cachy_butterfly", "cachy_aurora", "cachy_drive"):
     frame = motion["DRAW"][effect]
-    midpoint = 0.9 if effect == "cachy_butterfly" else 0.7 if effect == "cachy_radiance" else 0.79 if effect == "cachy_signal" else 0.6
+    midpoint = 0.9 if effect == "cachy_butterfly" else 0.75 if effect == "cachy_drive" else 0.7 if effect == "cachy_radiance" else 0.79 if effect == "cachy_signal" else 0.6
     assert "ABC" in plain(frame(["ABC", "DEF"], midpoint, 40, 12))
     assert not plain(frame(["ABC", "DEF"], 1.0, 40, 12)).strip()
     completed = subprocess.run(
@@ -71,4 +74,4 @@ failures = [(name, error) for name, error in results if error]
 for name, error in failures:
     print(f"{name}: {error}")
 assert not failures, f"{len(failures)} effects failed"
-print(f"{len(names)} TTE effects and eight custom animations rendered and exited: PASS")
+print(f"{len(names)} TTE effects and nine custom animations rendered and exited: PASS")

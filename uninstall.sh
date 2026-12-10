@@ -15,7 +15,8 @@ done
 [[ ! -e $install_dir/branding/screensaver.txt ]] || unlink "$install_dir/branding/screensaver.txt"
 [[ ! -e $install_dir/branding/installer-logo.txt ]] || unlink "$install_dir/branding/installer-logo.txt"
 [[ ! -e $install_dir/fonts/delta.flf ]] || unlink "$install_dir/fonts/delta.flf"
-rmdir "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$install_dir" 2>/dev/null || true
+[[ ! -e $install_dir/assets/car-sprite.txt ]] || unlink "$install_dir/assets/car-sprite.txt"
+rmdir "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$install_dir/assets" "$install_dir" 2>/dev/null || true
 widget_dir=$data_home/noctalia/plugins/cachysaver
 if [[ -f $widget_dir/plugin.toml ]] && grep -Eq '^id = "(cachyos|kadhiravaneg)/cachysaver"$' "$widget_dir/plugin.toml"; then
   if command -v noctalia >/dev/null; then

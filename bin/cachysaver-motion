@@ -34,7 +34,7 @@ def color_styles() -> tuple[str, ...]:
     return ("\x1b[0m", "\x1b[2m", "\x1b[1m", *vivid, *soft)
 
 
-STYLES = color_styles()
+STYLES = color_styles() + ("\x1b[38;2;18;19;26m",)
 
 
 def noise(x: int, y: int, seed: int = 0) -> float:
@@ -58,7 +58,16 @@ def encode(canvas, styles) -> str:
         current = -1
         for char, style in zip(row, row_styles):
             if style != current:
-                output.append(STYLES[style])
+                if isinstance(current, tuple) and not isinstance(style, tuple):
+                    output.append("\x1b[49m")
+                if isinstance(style, tuple):
+                    upper, lower = style
+                    foreground = STYLES[upper]
+                    background = re.sub(r"38;2;", "48;2;", STYLES[lower])
+                    background = re.sub(r"(?<!\d)3([0-7])m", r"4\1m", background)
+                    output.append(foreground + background)
+                else:
+                    output.append(STYLES[style])
                 current = style
             output.append(char)
         output.append("\x1b[0m\x1b[K")
@@ -359,8 +368,68 @@ def aurora(lines: list[str], progress: float, columns: int, rows: int) -> str:
             put(canvas, styles, x0 + x, y, "✦" if glint % 3 == 0 else "·", 3 + glint % 4)
     return encode(canvas, styles)
 
+
+def load_car_sprite() -> list[str]:
+    local = Path(__file__).resolve().parent.parent / "assets/car-sprite.txt"
+    packaged = Path("/usr/share/cachysaver/assets/car-sprite.txt")
+    path = local if local.is_file() else packaged
+    return path.read_text().splitlines()
+
+
+CAR_SPRITE = load_car_sprite()
+
+
+def drive(lines: list[str], progress: float, columns: int, rows: int) -> str:
+    """An original pixel sports car arrives, then reveals the wordmark."""
+    width, height, canvas, styles = make_canvas(columns, rows)
+    art_width = max(map(len, lines), default=0)
+    art_height = len(lines)
+    arrival = min(1.0, progress / 0.43)
+    ease = 1 - (1 - arrival) ** 3
+    fit = min(1.0, (width - 2) / 100, (height - 5) / 32)
+    scale = max(0.12, fit * (0.28 + 0.72 * ease))
+    car_width = max(1, round(96 * scale))
+    car_height = max(1, round(17 * scale))
+    center_x = (width - car_width) // 2
+    car_x = round(-car_width + (center_x + car_width) * ease)
+    if progress > 0.84:
+        car_x -= round((center_x + car_width + 2) * (progress - 0.84) / 0.16)
+    car_y = max(0, min(height - car_height - 2, height // 2 + 3 - car_height // 3))
+
+    if progress < 0.96:
+        road_y = min(height - 1, car_y + car_height + 1)
+        for x in range(width):
+            if (x + int(progress * 70)) % 18 < 6:
+                put(canvas, styles, x, road_y, "─", 7)
+
+    palette = {"K": 9, "D": 8, "S": 5, "M": 4, "B": 3, "H": 6, "W": 6}
+    for dy in range(car_height):
+        top_y = min(len(CAR_SPRITE) - 1, int(dy * 2 / scale))
+        bottom_y = min(len(CAR_SPRITE) - 1, int((dy * 2 + 1) / scale))
+        for dx in range(car_width):
+            source_x = min(95, int(dx / scale))
+            top = CAR_SPRITE[top_y][source_x] if source_x < len(CAR_SPRITE[top_y]) else " "
+            bottom = CAR_SPRITE[bottom_y][source_x] if source_x < len(CAR_SPRITE[bottom_y]) else " "
+            if top != " " and bottom != " ":
+                put(canvas, styles, car_x + dx, car_y + dy, "▀", (palette[top], palette[bottom]))
+            elif top != " ":
+                put(canvas, styles, car_x + dx, car_y + dy, "▀", palette[top])
+            elif bottom != " ":
+                put(canvas, styles, car_x + dx, car_y + dy, "▄", palette[bottom])
+
+    word_y = max(0, car_y - art_height - 5)
+    word_x = (width - art_width) // 2
+    reveal = max(0.0, min(1.0, (progress - 0.42) / 0.22))
+    fade = max(0.0, (progress - 0.88) / 0.12)
+    for y, line in enumerate(lines):
+        for x, char in enumerate(line):
+            if char != " " and noise(x, y, 71) <= reveal and noise(x, y, 72) >= fade:
+                put(canvas, styles, word_x + x, word_y + y, char, 3 + x // 7 % 4)
+    return encode(canvas, styles)
+
 DRAW = {"cachy_radiance": radiance, "cachy_signal": signal, "cachy_prism": prism,
-        "cachy_mosaic": mosaic, "cachy_butterfly": butterfly, "cachy_aurora": aurora}
+        "cachy_mosaic": mosaic, "cachy_butterfly": butterfly, "cachy_aurora": aurora,
+        "cachy_drive": drive}
 
 
 def main() -> None:
