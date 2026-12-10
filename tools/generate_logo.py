@@ -37,3 +37,16 @@ def write_logo(path: Path, colors: tuple[str, str, str]) -> None:
 
 write_logo(ROOT / "assets/cachysaver-logo.svg", ("#087D91", "#315AB5", "#793FA9"))
 write_logo(ROOT / "assets/cachysaver-logo-dark.svg", ("#54E0C8", "#64A4FF", "#C987FF"))
+
+# Pair adjacent block columns into Unicode quadrant glyphs for an 80-column terminal.
+quadrants = " ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█"
+compact = []
+for line in ART:
+    cells = []
+    for index in range(0, len(line), 2):
+        left = line[index]
+        right = line[index + 1] if index + 1 < len(line) else " "
+        bits = ((left in "▀█") << 0) | ((right in "▀█") << 1) | ((left in "▄█") << 2) | ((right in "▄█") << 3)
+        cells.append(quadrants[bits])
+    compact.append("".join(cells).rstrip())
+(ROOT / "branding/installer-logo.txt").write_text("\n".join(compact) + "\n")

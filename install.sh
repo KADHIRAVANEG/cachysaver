@@ -6,24 +6,6 @@ data_home=${XDG_DATA_HOME:-$HOME/.local/share}
 install_dir=$data_home/cachysaver
 config_dir=$config_home/cachysaver
 bin_home=$HOME/.local/bin
-mkdir -p "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$config_dir/branding" "$bin_home"
-for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
-  install -m 755 "$source_dir/bin/$name" "$install_dir/bin/$name"
-done
-install -m 644 "$source_dir/branding/screensaver.txt" "$install_dir/branding/screensaver.txt"
-install -m 644 "$source_dir/fonts/delta.flf" "$install_dir/fonts/delta.flf"
-first_install=false
-if [[ ! -e $config_dir/config.toml ]]; then
-  install -m 644 "$source_dir/cachysaver.toml.example" "$config_dir/config.toml"
-  first_install=true
-fi
-if [[ ! -e $config_dir/branding/screensaver.txt ]]; then install -m 644 "$source_dir/branding/screensaver.txt" "$config_dir/branding/screensaver.txt"; fi
-if [[ -e $bin_home/cachysaver && ! -L $bin_home/cachysaver ]]; then
-  echo "cachysaver: $bin_home/cachysaver exists and is not a symlink" >&2; exit 2
-fi
-ln -sfn "$install_dir/bin/cachysaver" "$bin_home/cachysaver"
-if ! command -v tte >/dev/null; then echo 'Install TTE: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)'; fi
-if ! command -v swayidle >/dev/null; then echo 'Install swayidle: sudo pacman -S swayidle'; fi
 integrate=false
 rebrand=false
 requested_name=''
@@ -44,7 +26,36 @@ while (( $# )); do
     *) echo 'usage: ./install.sh [--integrate] [--widget] [--preview|--no-preview] [--rebrand] [--name NAME] [--font FIGLET_FONT] [--terminal-font FAMILY]' >&2; exit 2 ;;
   esac
 done
+"$source_dir/bin/cachysaver-banner"
+color_output=false
+if [[ -t 1 && ${TERM:-dumb} != dumb && -z ${NO_COLOR:-} ]]; then color_output=true; fi
+section() {
+  if $color_output; then
+    printf '\n\033[1;38;2;100;164;255m◆ %s\033[0m\n' "$1"
+  else
+    printf '\n%s\n' "$1"
+  fi
+}
+mkdir -p "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$config_dir/branding" "$bin_home"
+for name in cachysaver cachysaver-banner cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
+  install -m 755 "$source_dir/bin/$name" "$install_dir/bin/$name"
+done
+install -m 644 "$source_dir/branding/screensaver.txt" "$install_dir/branding/screensaver.txt"
+install -m 644 "$source_dir/branding/installer-logo.txt" "$install_dir/branding/installer-logo.txt"
+install -m 644 "$source_dir/fonts/delta.flf" "$install_dir/fonts/delta.flf"
+first_install=false
+if [[ ! -e $config_dir/config.toml ]]; then
+  install -m 644 "$source_dir/cachysaver.toml.example" "$config_dir/config.toml"
+  first_install=true
+fi
+if [[ ! -e $config_dir/branding/screensaver.txt ]]; then install -m 644 "$source_dir/branding/screensaver.txt" "$config_dir/branding/screensaver.txt"; fi
+if [[ -e $bin_home/cachysaver && ! -L $bin_home/cachysaver ]]; then
+  echo "cachysaver: $bin_home/cachysaver exists and is not a symlink" >&2; exit 2
+fi
+ln -sfn "$install_dir/bin/cachysaver" "$bin_home/cachysaver"
+if ! command -v tte >/dev/null; then echo 'Install TTE: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)'; fi
 if $first_install || $rebrand; then
+  section 'YOUR WORDMARK'
   mapfile -d '' -t cfg < <("$install_dir/bin/cachysaver-config" dump)
   display_name=${requested_name:-${cfg[10]}}
   logo_font=${requested_font:-${cfg[11]}}
@@ -76,6 +87,7 @@ path.write_text(content)
 PY
 fi
 if $install_widget; then
+  section 'NOCTALIA INTEGRATION'
   widget_dir=$data_home/noctalia/plugins/cachysaver
   mkdir -p "$widget_dir"
   install -m 644 "$source_dir/noctalia/plugin.toml" "$source_dir/noctalia/widget.luau" "$widget_dir/"
@@ -98,6 +110,7 @@ if ! $integrate && ! $install_widget && [[ -t 0 ]]; then
   [[ ${answer,,} == y || ${answer,,} == yes ]] && integrate=true
 fi
 if $integrate && ! $install_widget; then
+  section 'NIRI IDLE INTEGRATION'
   command -v swayidle >/dev/null || { echo 'cachysaver: swayidle missing; integration skipped' >&2; exit 2; }
   timeout=$("$install_dir/bin/cachysaver-config" dump | tr '\0' '\n' | head -1)
   mkdir -p "$config_home/swayidle" "$config_home/niri"
@@ -113,6 +126,7 @@ if $integrate && ! $install_widget; then
   fi
   echo 'swayidle autostart added; log out and back in to activate.'
 fi
+section 'READY'
 echo "CachySaver installed. Add the niri window rule from $source_dir/config/niri-window-rule.kdl.example to $config_home/niri/config.kdl."
 if [[ $preview_choice == ask && -t 0 ]]; then
   read -r -p 'Preview CachySaver now? [y/N] ' answer

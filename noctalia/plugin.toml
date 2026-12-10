@@ -1,6 +1,6 @@
 id = "cachyos/cachysaver"
 name = "CachySaver"
-version = "0.6.0"
+version = "0.6.1"
 plugin_api = 24
 author = "CachySaver contributors"
 license = "MIT"

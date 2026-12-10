@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Print a width-aware, colorful CachySaver installer wordmark."""
+import os
+import shutil
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+art = next((path for path in (
+    root / "branding/installer-logo.txt",
+    root / "share/cachysaver/branding/installer-logo.txt",
+) if path.is_file()), None)
+lines = art.read_text().splitlines() if art else []
+columns = shutil.get_terminal_size(fallback=(80, 24)).columns
+color = sys.stdout.isatty() and os.environ.get("TERM") != "dumb" and not os.environ.get("NO_COLOR")
+
+
+def rgb(position: float) -> tuple[int, int, int]:
+    stops = ((84, 224, 200), (100, 164, 255), (201, 135, 255))
+    scaled = max(0.0, min(1.0, position)) * 2
+    left = min(int(scaled), 1)
+    weight = scaled - left
+    return tuple(round(a * (1 - weight) + b * weight) for a, b in zip(stops[left], stops[left + 1]))
+
+
+def paint(text: str, full_width: int) -> str:
+    if not color:
+        return text
+    pieces = []
+    for index, char in enumerate(text):
+        if char == " ":
+            pieces.append(char)
+        else:
+            red, green, blue = rgb(index / max(full_width - 1, 1))
+            pieces.append(f"\x1b[38;2;{red};{green};{blue}m{char}")
+    return "".join(pieces) + "\x1b[0m"
+
+
+if color and lines and columns >= max(map(len, lines)) + 4:
+    print()
+    width = max(map(len, lines))
+    for line in lines:
+        print(" " * max((columns - width) // 2, 0) + paint(line, width))
+    print()
+    caption = "ANIMATED SCREENSAVER  /  CACHYOS + NIRI"
+    print(" " * max((columns - len(caption)) // 2, 0) + f"\x1b[2m{caption}\x1b[0m")
+else:
+    name = "CACHYSAVER"
+    prefix = " " * max((columns - len(name)) // 2, 0) if color else ""
+    print("\n" + prefix + paint(name, len(name)))
+    print("Animated screensaver for CachyOS + niri")
+print()

@@ -1,6 +1,6 @@
 # Maintainer: CachySaver contributors
 pkgname=cachysaver
-pkgver=0.6.0
+pkgver=0.6.1
 pkgrel=1
 pkgdesc='Omarchy-inspired terminal screensaver for CachyOS and niri'
 arch=('any')
@@ -12,10 +12,11 @@ sha256sums=()
 
 package() {
   local root="$startdir"
-  for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
+  for name in cachysaver cachysaver-banner cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
     install -Dm755 "$root/bin/$name" "$pkgdir/usr/bin/$name"
   done
   install -Dm644 "$root/branding/screensaver.txt" "$pkgdir/usr/share/cachysaver/branding/screensaver.txt"
+  install -Dm644 "$root/branding/installer-logo.txt" "$pkgdir/usr/share/cachysaver/branding/installer-logo.txt"
   install -Dm644 "$root/fonts/delta.flf" "$pkgdir/usr/share/cachysaver/fonts/delta.flf"
   install -Dm644 "$root/fonts/README.md" "$pkgdir/usr/share/cachysaver/fonts/README.md"
   install -Dm644 "$root/noctalia/plugin.toml" "$pkgdir/usr/share/cachysaver/noctalia/plugin.toml"

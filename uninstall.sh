@@ -9,10 +9,11 @@ if [[ -e $config_home/cachysaver/noctalia-idle-backup && -x $install_dir/bin/cac
   "$install_dir/bin/cachysaver-noctalia" off || true
   unlink "$config_home/cachysaver/noctalia-idle-backup"
 fi
-for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
+for name in cachysaver cachysaver-banner cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
   [[ ! -e $install_dir/bin/$name ]] || unlink "$install_dir/bin/$name"
 done
 [[ ! -e $install_dir/branding/screensaver.txt ]] || unlink "$install_dir/branding/screensaver.txt"
+[[ ! -e $install_dir/branding/installer-logo.txt ]] || unlink "$install_dir/branding/installer-logo.txt"
 [[ ! -e $install_dir/fonts/delta.flf ]] || unlink "$install_dir/fonts/delta.flf"
 rmdir "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$install_dir" 2>/dev/null || true
 widget_dir=$data_home/noctalia/plugins/cachysaver
