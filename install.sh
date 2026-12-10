@@ -89,7 +89,7 @@ if $integrate; then
   command -v swayidle >/dev/null || { echo 'cachysaver: swayidle missing; integration skipped' >&2; exit 2; }
   timeout=$("$install_dir/bin/cachysaver-config" dump | tr '\0' '\n' | head -1)
   mkdir -p "$config_home/swayidle" "$config_home/niri"
-  printf "timeout %s 'cachysaver' resume 'cachysaver --stop'\n" "$timeout" > "$config_home/swayidle/cachysaver.conf"
+  printf "timeout %s 'cachysaver --idle' resume 'cachysaver --stop'\n" "$timeout" > "$config_home/swayidle/cachysaver.conf"
   niri_config=$config_home/niri/config.kdl
   touch "$niri_config"
   if ! grep -q 'BEGIN CACHYSAVER AUTOSTART' "$niri_config"; then

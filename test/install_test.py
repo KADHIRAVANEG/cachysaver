@@ -8,12 +8,22 @@ root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     home = Path(temp)
     env = dict(os.environ, HOME=temp, XDG_CONFIG_HOME=str(home / "config"), XDG_DATA_HOME=str(home / "data"))
+    env["XDG_RUNTIME_DIR"] = str(home / "runtime")
+    (home / "runtime").mkdir()
     for _ in range(2):
         subprocess.run([root / "install.sh", "--integrate"], env=env, check=True, capture_output=True)
     niri = (home / "config/niri/config.kdl").read_text()
     assert niri.count("BEGIN CACHYSAVER AUTOSTART") == 1
-    assert "timeout 180" in (home / "config/swayidle/cachysaver.conf").read_text()
+    assert "timeout 180 'cachysaver --idle'" in (home / "config/swayidle/cachysaver.conf").read_text()
     assert (home / ".local/bin/cachysaver").is_symlink()
+    saver = home / ".local/bin/cachysaver"
+    assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "enabled"
+    subprocess.run([saver, "--disable"], env=env, check=True)
+    assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "disabled"
+    subprocess.run([saver, "--idle"], env=env, check=True)
+    assert subprocess.check_output([saver, "--status"], env=env, text=True).strip() == "stopped"
+    subprocess.run([saver, "--enable"], env=env, check=True)
+    assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "enabled"
     original_art = (home / "config/cachysaver/branding/screensaver.txt").read_text()
     assert original_art.strip()
     assert "▄" in original_art

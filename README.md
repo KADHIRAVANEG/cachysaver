@@ -36,6 +36,9 @@ If you want to wire swayidle yourself, copy [config/swayidle.conf.example](confi
 cachysaver                 # start now
 cachysaver --stop          # stop all instances (also used by swayidle resume)
 cachysaver --status
+cachysaver --enabled       # enabled or disabled for automatic idle launch
+cachysaver --disable       # turn off automatic launch; stop an active saver
+cachysaver --enable        # turn automatic launch back on
 cachysaver --list-effects  # show the active rotation
 ```
 
@@ -45,7 +48,7 @@ To regenerate the logo or select a new font, run `./install.sh --rebrand` for pr
 
 ## Noctalia bar widget
 
-Run `./install.sh --widget` to copy and enable the optional Noctalia v5 bar widget. In Noctalia bar settings add the plugin widget `cachyos/cachysaver:toggle`. Clicking it starts or stops CachySaver; the label and tooltip show its current state. The plugin source is in `noctalia/` and is packaged under `/usr/share/cachysaver/noctalia/` for distribution. This integration requires Noctalia v5 and is separate from niri's idle launch.
+Run `./install.sh --widget` to copy and enable the optional Noctalia v5 bar widget. In Noctalia bar settings add the plugin widget `cachyos/cachysaver:toggle`. Clicking it enables or disables **automatic idle launch**; it does not show the screensaver immediately. Turning it off also closes an active saver. The choice persists across login and reboot. The plugin source is in `noctalia/` and is packaged under `/usr/share/cachysaver/noctalia/` for distribution. This integration requires Noctalia v5 and is separate from niri's idle launch.
 
 The bundled Delta Corps Priest 1 FIGlet font is credited in `fonts/README.md`. CachySaver adds an apostrophe glyph to support its default name.
 
