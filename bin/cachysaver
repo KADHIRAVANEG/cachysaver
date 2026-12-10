@@ -7,6 +7,7 @@ chmod 700 "$run_dir"
 pid_file=$run_dir/launcher.pid
 config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/cachysaver
 disabled_file=$config_dir/disabled
+preview=false
 case ${1:-} in
   --stop)
     if [[ -s $pid_file ]]; then
@@ -32,10 +33,12 @@ case ${1:-} in
     exit 0 ;;
   --idle)
     [[ ! -e $disabled_file ]] || exit 0 ;;
+  --preview)
+    preview=true ;;
   --list-effects)
     exec "$bin_dir/cachysaver-effects" --list ;;
   '') ;;
-  *) echo 'usage: cachysaver [--idle|--enable|--disable|--enabled|--stop|--status|--list-effects]' >&2; exit 2 ;;
+  *) echo 'usage: cachysaver [--preview|--idle|--enable|--disable|--enabled|--stop|--status|--list-effects]' >&2; exit 2 ;;
 esac
 command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
 mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)
@@ -96,4 +99,4 @@ for output in "${outputs[@]}"; do
   fi
 done
 wait
-if [[ ${cfg[7]} == true ]] && command -v swaylock >/dev/null; then swaylock -f; fi
+if ! $preview && [[ ${cfg[7]} == true ]] && command -v swaylock >/dev/null; then swaylock -f; fi

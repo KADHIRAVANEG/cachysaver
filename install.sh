@@ -30,6 +30,7 @@ requested_name=''
 requested_font=''
 requested_terminal_font=''
 install_widget=false
+preview_choice=ask
 while (( $# )); do
   case $1 in
     --integrate) integrate=true; shift ;;
@@ -38,7 +39,9 @@ while (( $# )); do
     --font) requested_font=${2:?font required}; rebrand=true; shift 2 ;;
     --terminal-font) requested_terminal_font=${2:?font family required}; rebrand=true; shift 2 ;;
     --widget) install_widget=true; shift ;;
-    *) echo 'usage: ./install.sh [--integrate] [--widget] [--rebrand] [--name NAME] [--font FIGLET_FONT] [--terminal-font FAMILY]' >&2; exit 2 ;;
+    --preview) preview_choice=yes; shift ;;
+    --no-preview) preview_choice=no; shift ;;
+    *) echo 'usage: ./install.sh [--integrate] [--widget] [--preview|--no-preview] [--rebrand] [--name NAME] [--font FIGLET_FONT] [--terminal-font FAMILY]' >&2; exit 2 ;;
   esac
 done
 if $first_install || $rebrand; then
@@ -111,3 +114,11 @@ if $integrate && ! $install_widget; then
   echo 'swayidle autostart added; log out and back in to activate.'
 fi
 echo "CachySaver installed. Add the niri window rule from $source_dir/config/niri-window-rule.kdl.example to $config_home/niri/config.kdl."
+if [[ $preview_choice == ask && -t 0 ]]; then
+  read -r -p 'Preview CachySaver now? [y/N] ' answer
+  if [[ ${answer,,} == y || ${answer,,} == yes ]]; then preview_choice=yes; fi
+fi
+if [[ $preview_choice == yes ]]; then
+  echo 'Opening preview. Press any key in the screensaver window to close it.'
+  "$bin_home/cachysaver" --preview
+fi

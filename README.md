@@ -32,7 +32,7 @@ From this checkout:
 ./install.sh --widget
 ```
 
-On a first interactive install, press Enter to keep the defaults or enter a display name, ASCII font, and terminal font. The installer copies the program into `~/.local/share/cachysaver`, creates `~/.local/bin/cachysaver`, and places editable settings in `~/.config/cachysaver`. It installs the Noctalia plugin, enables its native idle action, and removes an older CachySaver `swayidle` autostart block if one exists. It preserves your branding and configuration on later runs.
+On a first interactive install, press Enter to keep the defaults or enter a display name, ASCII font, and terminal font. At the end, the installer asks whether to open a preview. Choose `y` to see the animations immediately, then press any key in the fullscreen screensaver window to close it. Use `--preview` to open it without the prompt, or `--no-preview` to skip the prompt in a scripted install. The installer copies the program into `~/.local/share/cachysaver`, creates `~/.local/bin/cachysaver`, and places editable settings in `~/.config/cachysaver`. It installs the Noctalia plugin, enables its native idle action, and removes an older CachySaver `swayidle` autostart block if one exists. It preserves your branding and configuration on later runs.
 
 Add **`cachyos/cachysaver:toggle`** to your Noctalia bar. Click the icon to enable or disable automatic animations; hover to read its state. If CachySaver previously ran under `swayidle`, stop that already-running process once or log out and back in.
 
@@ -59,6 +59,7 @@ This writes `~/.config/swayidle/cachysaver.conf` and adds a marked `swayidle` au
 
 ```bash
 cachysaver                 # preview now
+cachysaver --preview       # preview without locking after it closes
 cachysaver --stop          # close an active preview or idle saver
 cachysaver --status        # running or stopped
 cachysaver --enabled       # enabled or disabled for automatic idle launch
