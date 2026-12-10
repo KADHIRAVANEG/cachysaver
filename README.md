@@ -74,6 +74,7 @@ cachysaver --preview-effect cachy_signal    # watch scanlines resolve the wordma
 cachysaver --preview-effect cachy_prism     # watch diagonal color bands cross the wordmark
 cachysaver --preview-effect cachy_mosaic    # watch colored pieces assemble the wordmark
 cachysaver --preview-effect cachy_butterfly # watch butterflies transform into the wordmark
+cachysaver --preview-effect cachy_aurora    # watch color waves paint the wordmark
 cachysaver --stop          # close an active preview or idle saver
 cachysaver --status        # running or stopped
 cachysaver --enabled       # enabled or disabled for automatic idle launch
@@ -82,9 +83,9 @@ cachysaver --enable        # enable automatic launch
 cachysaver --list-effects  # list effects in the rotation
 ```
 
-The default idle timeout is **180 seconds**. Edit `~/.config/cachysaver/config.toml` for the timeout, terminal, font size, output selection, effect filters, and other options. See [cachysaver.toml.example](cachysaver.toml.example) for every setting. `outputs = "primary"` targets the focused niri output; `"all"` starts one terminal per output. CachySaver discovers TTE effects from the installed `tte --help`, adds seven custom effects (`cachy_halo`, `cachy_tide`, `cachy_radiance`, `cachy_signal`, `cachy_prism`, `cachy_mosaic`, and `cachy_butterfly`), then shuffles eligible effects without repeating one until the rotation finishes. With TTE 0.15.0, the default selection contains **37 TTE effects plus seven custom animations**. `dev_worm` is excluded for compatibility with older releases. Use `excluded_effects = ["dev_worm", "cachy_halo", "cachy_tide", "cachy_radiance", "cachy_signal", "cachy_prism", "cachy_mosaic", "cachy_butterfly"]` if you prefer only the TTE effects.
+The default idle timeout is **180 seconds**. Edit `~/.config/cachysaver/config.toml` for the timeout, terminal, font size, output selection, effect filters, and other options. See [cachysaver.toml.example](cachysaver.toml.example) for every setting. `outputs = "primary"` targets the focused niri output; `"all"` starts one terminal per output. CachySaver discovers TTE effects from the installed `tte --help`, adds eight custom effects (`cachy_halo`, `cachy_tide`, `cachy_radiance`, `cachy_signal`, `cachy_prism`, `cachy_mosaic`, `cachy_butterfly`, and `cachy_aurora`), then shuffles eligible effects without repeating one until the rotation finishes. With TTE 0.15.0, the default selection contains **37 TTE effects plus eight custom animations**. `dev_worm` is excluded for compatibility with older releases. Use `excluded_effects = ["dev_worm", "cachy_halo", "cachy_tide", "cachy_radiance", "cachy_signal", "cachy_prism", "cachy_mosaic", "cachy_butterfly", "cachy_aurora"]` if you prefer only the TTE effects.
 
-Radiance gathers colored points into your wordmark, Signal reveals it through scanlines, Prism runs diagonal color bands across it, Mosaic assembles colored pieces, and Butterfly turns a flapping butterfly into each letter. These new effects derive hues from Noctalia's generated Niri accent when available, so wallpaper changes affect their colors. On other setups they use the terminal's themed ANSI colors.
+Radiance gathers colored points into your wordmark, Signal reveals it through scanlines, Prism runs diagonal color bands across it, Mosaic assembles colored pieces, Butterfly turns a flapping butterfly into each letter, and Aurora paints the wordmark between moving color waves. These new effects derive hues from Noctalia's generated Niri accent when available, so wallpaper changes affect their colors. On other setups they use the terminal's themed ANSI colors.
 
 After changing `idle_timeout`, rerun `./install.sh --widget` for Noctalia or `./install.sh --integrate` for `swayidle`. Restart `swayidle` or log out if using the latter.
 

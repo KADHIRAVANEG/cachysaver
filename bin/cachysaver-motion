@@ -311,8 +311,56 @@ def butterfly(lines: list[str], progress: float, columns: int, rows: int) -> str
             put(canvas, styles, round(center_x + 1), start_y - 6, "╲", 3 + (group_index + 1) % 4)
     return encode(canvas, styles)
 
+
+def aurora(lines: list[str], progress: float, columns: int, rows: int) -> str:
+    """A moving curtain of color paints the wordmark, then carries it away."""
+    width, height, canvas, styles = make_canvas(columns, rows)
+    art_width = max(map(len, lines), default=0)
+    art_height = len(lines)
+    x0, y0 = (width - art_width) // 2, (height - art_height) // 2
+    if not art_width or not art_height:
+        return encode(canvas, styles)
+
+    # The lead edge moves across the art; each curtain strand undulates on its
+    # own phase so the reveal remains a wave rather than a straight wipe.
+    edge = (progress - 0.10) / 0.40 * (art_width + 18) - 9
+    tail = (progress - 0.82) / 0.18 * (art_width + 18) - 9
+    phase = progress * math.tau * 2.1
+    for x in range(art_width):
+        px = x0 + x
+        if not 0 <= px < width:
+            continue
+        wave = math.sin(x * 0.15 - phase) * 2.0 + math.sin(x * 0.065 + phase * 0.7) * 1.5
+        front = x + wave * 1.4
+        if front > edge or (progress >= 0.82 and front < tail):
+            continue
+        for side in (-1, 1):
+            anchor = y0 - 5 if side < 0 else y0 + art_height + 4
+            for strand in range(3):
+                py = round(anchor + wave + side * strand * 1.3)
+                if 0 <= py < height and not (y0 <= py < y0 + art_height):
+                    glyph = "━" if strand == 0 else "─" if strand == 1 else "·"
+                    put(canvas, styles, px, py, glyph, 3 + (strand + int(progress * 8) + x // 12) % 4)
+        for y, line in enumerate(lines):
+            if x >= len(line) or line[x] == " ":
+                continue
+            py = y0 + y
+            if not 0 <= py < height:
+                continue
+            distance = edge - front
+            color = 3 + (int((x + wave * 3) / 7) + int(progress * 10)) % 4
+            put(canvas, styles, px, py, line[x], 6 if 0 <= distance < 5 else color)
+
+    # A few glints follow the crest without turning the effect into noise.
+    if 0.14 < progress < 0.9:
+        for glint in range(7):
+            x = round(edge - 3 - glint * 5 + math.sin(phase + glint) * 3)
+            y = round(y0 - 3 + math.sin(x * 0.14 - phase + glint) * 2)
+            put(canvas, styles, x0 + x, y, "✦" if glint % 3 == 0 else "·", 3 + glint % 4)
+    return encode(canvas, styles)
+
 DRAW = {"cachy_radiance": radiance, "cachy_signal": signal, "cachy_prism": prism,
-        "cachy_mosaic": mosaic, "cachy_butterfly": butterfly}
+        "cachy_mosaic": mosaic, "cachy_butterfly": butterfly, "cachy_aurora": aurora}
 
 
 def main() -> None:
