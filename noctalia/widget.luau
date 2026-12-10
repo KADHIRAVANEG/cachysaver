@@ -1,10 +1,10 @@
 local enabled = true
 
 local function paint()
-  barWidget.setGlyph("sparkles")
-  barWidget.setText("Saver")
-  barWidget.setTooltip(enabled and "Automatic screensaver on · click to turn off" or "Automatic screensaver off · click to turn on")
-  barWidget.setColor(enabled and "primary" or "on_surface")
+  barWidget.setGlyph(enabled and "sparkles" or "device-desktop-off")
+  barWidget.setText("")
+  barWidget.setGlyphColor(enabled and "primary" or "on_surface")
+  barWidget.setTooltip(enabled and "CachySaver on · click to turn off automatic animations" or "CachySaver off · click to turn on automatic animations")
 end
 
 local function refresh()
