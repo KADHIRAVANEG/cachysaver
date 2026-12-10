@@ -1,32 +1,39 @@
 #!/usr/bin/env python3
-"""Build the README wordmark from CachySaver's bundled Delta ASCII font."""
+"""Build transparent README wordmarks from CachySaver's bundled Delta font."""
 from pathlib import Path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = subprocess.check_output([ROOT / "bin/cachysaver-brand", "CACHYSAVER", "delta"], text=True).splitlines()
 CELL_W, CELL_H = 8, 12
-X, Y = 62, 39
-PALETTE = {"█": (0, CELL_H), "▀": (0, CELL_H // 2), "▄": (CELL_H // 2, CELL_H // 2)}
+X, Y = 18, 17
+BLOCKS = {"█": (0, CELL_H), "▀": (0, CELL_H // 2), "▄": (CELL_H // 2, CELL_H // 2)}
 
-pieces = [
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="198" viewBox="0 0 1100 198" role="img" aria-labelledby="title desc">',
-    '  <title id="title">CachySaver</title>',
-    '  <desc id="desc">CACHYSAVER in a bold, block-shaped ASCII wordmark on a dark card.</desc>',
-    '  <rect width="1100" height="198" rx="22" fill="#101619"/>',
-    '  <rect x="0.5" y="0.5" width="1099" height="197" rx="21.5" fill="none" stroke="#314047"/>',
-    '  <g fill="#F1F6F4">',
-]
-for row, line in enumerate(ART):
-    for column, char in enumerate(line):
-        if char == " ":
-            continue
-        top, height = PALETTE[char]
-        pieces.append(f'    <rect x="{X + column * CELL_W}" y="{Y + row * CELL_H + top}" width="{CELL_W}" height="{height}"/>')
-pieces += [
-    '  </g>',
-    '  <rect x="62" y="170" width="976" height="2" rx="1" fill="#35434A"/>',
-    '  <rect x="62" y="170" width="162" height="2" rx="1" fill="#74D9CF"/>',
-    '</svg>',
-]
-(ROOT / "assets/cachysaver-logo.svg").write_text("\n".join(pieces) + "\n")
+
+def write_logo(path: Path, colors: tuple[str, str, str]) -> None:
+    start, middle, end = colors
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="1012" height="142" viewBox="0 0 1012 142" role="img" aria-labelledby="title desc">',
+        '  <title id="title">CachySaver</title>',
+        '  <desc id="desc">CACHYSAVER in colorful geometric block letters on a transparent background.</desc>',
+        '  <defs>',
+        '    <linearGradient id="wordmark" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="994" y2="0">',
+        f'      <stop offset="0%" stop-color="{start}"/>',
+        f'      <stop offset="52%" stop-color="{middle}"/>',
+        f'      <stop offset="100%" stop-color="{end}"/>',
+        '    </linearGradient>',
+        '  </defs>',
+        '  <g fill="url(#wordmark)">',
+    ]
+    for row, line in enumerate(ART):
+        for column, char in enumerate(line):
+            if char == " ":
+                continue
+            top, height = BLOCKS[char]
+            parts.append(f'    <rect x="{X + column * CELL_W}" y="{Y + row * CELL_H + top}" width="{CELL_W}" height="{height}"/>')
+    parts += ['  </g>', '</svg>']
+    path.write_text("\n".join(parts) + "\n")
+
+
+write_logo(ROOT / "assets/cachysaver-logo.svg", ("#087D91", "#315AB5", "#793FA9"))
+write_logo(ROOT / "assets/cachysaver-logo-dark.svg", ("#54E0C8", "#64A4FF", "#C987FF"))
