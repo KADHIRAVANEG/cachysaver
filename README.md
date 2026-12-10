@@ -1,6 +1,6 @@
 # CachySaver
 
-CachySaver is an animated terminal screensaver for **CachyOS with niri**. It uses [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects) to rotate through effects and draws a customizable ASCII wordmark. It is inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and is an independent community project.
+CachySaver is an animated terminal screensaver for **CachyOS with niri**. It rotates through [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects) effects and its own **Cachy Halo** animation, drawing a customizable ASCII wordmark. It is inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and is an independent community project.
 
 The default wordmark is **CACHYOS**, drawn in the Delta Corps Priest 1 style used by Omarchy. On first install, you can choose another name, ASCII font, and terminal font. The optional Noctalia bar widget has no text label: a filled monitor in the current theme's accent color means automatic animations are on; an outlined monitor in the normal text color means they are off. The colors follow Noctalia's wallpaper palette.
 
@@ -60,6 +60,7 @@ This writes `~/.config/swayidle/cachysaver.conf` and adds a marked `swayidle` au
 ```bash
 cachysaver                 # preview now
 cachysaver --preview       # preview without locking after it closes
+cachysaver --preview-effect cachy_halo  # watch the new animation once
 cachysaver --stop          # close an active preview or idle saver
 cachysaver --status        # running or stopped
 cachysaver --enabled       # enabled or disabled for automatic idle launch
@@ -68,7 +69,7 @@ cachysaver --enable        # enable automatic launch
 cachysaver --list-effects  # list effects in the rotation
 ```
 
-The default idle timeout is **180 seconds**. Edit `~/.config/cachysaver/config.toml` for the timeout, terminal, font size, output selection, effect filters, and other options. See [cachysaver.toml.example](cachysaver.toml.example) for every setting. `outputs = "primary"` targets the focused niri output; `"all"` starts one terminal per output. CachySaver discovers effects from the installed `tte --help`, then shuffles eligible effects without repeating one until the rotation finishes. With TTE 0.15.0, the default selection contains 37 effects; `dev_worm` is excluded for compatibility with older releases.
+The default idle timeout is **180 seconds**. Edit `~/.config/cachysaver/config.toml` for the timeout, terminal, font size, output selection, effect filters, and other options. See [cachysaver.toml.example](cachysaver.toml.example) for every setting. `outputs = "primary"` targets the focused niri output; `"all"` starts one terminal per output. CachySaver discovers TTE effects from the installed `tte --help`, adds `cachy_halo`, then shuffles eligible effects without repeating one until the rotation finishes. With TTE 0.15.0, the default selection contains **37 TTE effects plus Cachy Halo**. `dev_worm` is excluded for compatibility with older releases. Use `excluded_effects = ["dev_worm", "cachy_halo"]` if you prefer only the TTE effects.
 
 After changing `idle_timeout`, rerun `./install.sh --widget` for Noctalia or `./install.sh --integrate` for `swayidle`. Restart `swayidle` or log out if using the latter.
 
@@ -121,6 +122,7 @@ The script removes the user-installed program and plugin, disables the CachySave
 ```bash
 python test/install_test.py
 python test/noctalia_integration_test.py
+python test/effects_test.py
 bash -n bin/cachysaver bin/cachysaver-noctalia install.sh uninstall.sh
 shellcheck bin/cachysaver bin/cachysaver-noctalia install.sh uninstall.sh
 ```

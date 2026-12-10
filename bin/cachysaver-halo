@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Cachy Halo: a finite, terminal-palette-friendly wordmark animation."""
+import argparse
+import math
+import shutil
+import sys
+import time
+from pathlib import Path
+
+
+def draw(lines: list[str], progress: float, width: int, height: int) -> str:
+    width, height = max(1, width - 1), max(1, height - 1)
+    art_width = max(map(len, lines), default=0)
+    x0 = (width - art_width) // 2
+    y0 = (height - len(lines)) // 2
+    canvas = [[" " for _ in range(width)] for _ in range(height)]
+    styles = [[0 for _ in range(width)] for _ in range(height)]
+    cx = (art_width - 1) / 2
+    cy = (len(lines) - 1) / 2
+    radius = max(math.hypot(cx, cy * 2), 1)
+    reveal = min(progress / 0.32, 1.0)
+    fade = max(0.0, (progress - 0.78) / 0.22)
+    sweep = (progress * 2.2 - 0.2) * max(art_width, 1)
+    for y, line in enumerate(lines):
+        for x, char in enumerate(line):
+            px, py = x0 + x, y0 + y
+            if char == " " or not (0 <= px < width and 0 <= py < height):
+                continue
+            distance = math.hypot(x - cx, (y - cy) * 2) / radius
+            if distance > reveal or (fade > 0 and distance < fade):
+                continue
+            canvas[py][px] = char
+            styles[py][px] = 2 if abs(x - sweep) < 6 or progress > 0.32 else 1
+    if 0.18 < progress < 0.88 and art_width and lines:
+        orbit = (progress - 0.18) / 0.7
+        rx = art_width / 2 + 4
+        ry = len(lines) / 2 + 2
+        for tail in range(6, -1, -1):
+            angle = orbit * math.tau * 2 - tail * 0.18
+            px = round(width / 2 + math.cos(angle) * rx)
+            py = round(height / 2 + math.sin(angle) * ry)
+            if 0 <= px < width and 0 <= py < height:
+                canvas[py][px] = "✦" if tail == 0 else "·"
+                styles[py][px] = 2 if tail == 0 else 1
+    output = ["\x1b[H"]
+    for row_index, (row, row_styles) in enumerate(zip(canvas, styles)):
+        current = -1
+        for char, style in zip(row, row_styles):
+            if style != current:
+                output.append(("\x1b[0m", "\x1b[2m", "\x1b[1m")[style])
+                current = style
+            output.append(char)
+        output.append("\x1b[0m\x1b[K")
+        if row_index < height - 1:
+            output.append("\n")
+    return "".join(output)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-file", type=Path, required=True)
+    parser.add_argument("--frame-rate", type=int, default=30)
+    parser.add_argument("--duration", type=float, default=7.0)
+    args = parser.parse_args()
+    if args.frame_rate < 1 or args.duration <= 0:
+        parser.error("frame rate and duration must be positive")
+    lines = args.input_file.read_text(errors="replace").splitlines()
+    if not any(line.strip() for line in lines):
+        parser.error("input art is empty")
+    fps = min(args.frame_rate, 60)
+    frames = max(2, math.ceil(args.duration * fps))
+    start = time.monotonic()
+    sys.stdout.write("\x1b[2J")
+    for frame in range(frames):
+        size = shutil.get_terminal_size(fallback=(80, 24))
+        sys.stdout.write(draw(lines, frame / (frames - 1), size.columns, size.lines))
+        sys.stdout.flush()
+        delay = start + (frame + 1) / fps - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+    sys.stdout.write("\x1b[0m\x1b[2J\x1b[H")
+    sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()

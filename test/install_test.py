@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     assert niri.count("BEGIN CACHYSAVER AUTOSTART") == 1
     assert "timeout 180 'cachysaver --idle'" in (home / "config/swayidle/cachysaver.conf").read_text()
     assert (home / ".local/bin/cachysaver").is_symlink()
+    assert (home / "data/cachysaver/bin/cachysaver-halo").is_file()
     saver = home / ".local/bin/cachysaver"
     assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "enabled"
     subprocess.run([saver, "--disable"], env=env, check=True)

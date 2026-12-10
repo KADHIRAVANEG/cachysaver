@@ -8,6 +8,7 @@ pid_file=$run_dir/launcher.pid
 config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/cachysaver
 disabled_file=$config_dir/disabled
 preview=false
+preview_effect=''
 case ${1:-} in
   --stop)
     if [[ -s $pid_file ]]; then
@@ -35,15 +36,23 @@ case ${1:-} in
     [[ ! -e $disabled_file ]] || exit 0 ;;
   --preview)
     preview=true ;;
+  --preview-effect)
+    [[ $# == 2 && -n ${2:-} ]] || { echo 'usage: cachysaver --preview-effect EFFECT' >&2; exit 2; }
+    preview=true
+    preview_effect=$2 ;;
   --list-effects)
     exec "$bin_dir/cachysaver-effects" --list ;;
   '') ;;
-  *) echo 'usage: cachysaver [--preview|--idle|--enable|--disable|--enabled|--stop|--status|--list-effects]' >&2; exit 2 ;;
+  *) echo 'usage: cachysaver [--preview|--preview-effect EFFECT|--idle|--enable|--disable|--enabled|--stop|--status|--list-effects]' >&2; exit 2 ;;
 esac
 command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
 mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)
 (( ${#cfg[@]} == 12 )) || { echo 'cachysaver: invalid config' >&2; exit 2; }
 [[ -s ${cfg[5]} ]] || { printf 'cachysaver: ASCII art missing: %s\n' "${cfg[5]}" >&2; exit 2; }
+if [[ -n $preview_effect ]] && ! "$bin_dir/cachysaver-effects" --list | grep -Fxq -- "$preview_effect"; then
+  echo "cachysaver: effect not in rotation: $preview_effect" >&2
+  exit 2
+fi
 exec 9>"$run_dir/launcher.lock"
 flock -n 9 || exit 0
 printf '%s\n' "$$" > "$pid_file"
@@ -64,13 +73,17 @@ else
 fi
 if [[ -z $terminal ]]; then
   if [[ -t 0 && -t 1 ]]; then
-    "$bin_dir/cachysaver-render"
+    renderer_cmd=("$bin_dir/cachysaver-render")
+    if [[ -n $preview_effect ]]; then renderer_cmd+=(--effect "$preview_effect"); fi
+    "${renderer_cmd[@]}"
     exit $?
   fi
   echo 'cachysaver: no supported terminal found and no interactive TTY' >&2
   exit 2
 fi
 command -v swayidle >/dev/null || echo 'cachysaver: swayidle missing; install with: sudo pacman -S swayidle' >&2
+renderer_cmd=("$bin_dir/cachysaver-render")
+if [[ -n $preview_effect ]]; then renderer_cmd+=(--effect "$preview_effect"); fi
 outputs=()
 if command -v niri >/dev/null && command -v jq >/dev/null; then
   if [[ ${cfg[6]} == all ]]; then
@@ -83,9 +96,9 @@ fi
 for output in "${outputs[@]}"; do
   title="CachySaver:$output"
   case $terminal in
-    kitty) cmd=(kitty --class cachysaver --title "$title" -o "font_family=${cfg[8]}" -o "font_size=${cfg[9]}" "$bin_dir/cachysaver-render") ;;
-    foot) cmd=(foot --app-id cachysaver --title "$title" -o "font=${cfg[8]}:size=${cfg[9]}" "$bin_dir/cachysaver-render") ;;
-    alacritty) cmd=(alacritty --class cachysaver --title "$title" -o "font.normal.family=\"${cfg[8]}\"" -o "font.size=${cfg[9]}" -e "$bin_dir/cachysaver-render") ;;
+    kitty) cmd=(kitty --class cachysaver --title "$title" -o "font_family=${cfg[8]}" -o "font_size=${cfg[9]}" "${renderer_cmd[@]}") ;;
+    foot) cmd=(foot --app-id cachysaver --title "$title" -o "font=${cfg[8]}:size=${cfg[9]}" "${renderer_cmd[@]}") ;;
+    alacritty) cmd=(alacritty --class cachysaver --title "$title" -o "font.normal.family=\"${cfg[8]}\"" -o "font.size=${cfg[9]}" -e "${renderer_cmd[@]}") ;;
     *) echo "cachysaver: unsupported terminal: $terminal" >&2; exit 2 ;;
   esac
   setsid "${cmd[@]}" 9>&- &

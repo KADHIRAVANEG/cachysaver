@@ -6,7 +6,14 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 art = root / "branding/screensaver.txt"
 names = subprocess.check_output([root / "bin/cachysaver-effects", "--list"], text=True).splitlines()
-assert len(names) == len(set(names)) == 37, f"expected 37 unique effects, got {len(names)}"
+assert len(names) == len(set(names)) == 38, f"expected 38 unique effects, got {len(names)}"
+assert names.count("cachy_halo") == 1
+halo = subprocess.run(
+    [root / "bin/cachysaver-halo", "--input-file", art, "--frame-rate", "20", "--duration", "0.1"],
+    stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=5,
+)
+assert halo.returncode == 0 and b"\x1b[H" in halo.stdout, halo.stderr.decode(errors="replace")
+names.remove("cachy_halo")
 
 
 def check(name):
@@ -24,4 +31,4 @@ failures = [(name, error) for name, error in results if error]
 for name, error in failures:
     print(f"{name}: {error}")
 assert not failures, f"{len(failures)} effects failed"
-print(f"{len(names)} TTE effects rendered and exited: PASS")
+print(f"{len(names)} TTE effects and Cachy Halo rendered and exited: PASS")

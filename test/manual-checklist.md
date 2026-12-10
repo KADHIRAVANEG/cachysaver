@@ -7,6 +7,7 @@
 - [ ] With Caffeine off and CachySaver enabled, confirm the saver appears and monitor-off/suspend actions remain disabled until the widget is turned off.
 - [ ] Set a custom `ascii_art_path`; confirm the rendered art changes.
 - [ ] Exclude an effect and confirm it is never chosen across repeated runs.
-- [ ] Run `cachysaver --list-effects` with default settings and confirm 37 effects; watch one full shuffled cycle and confirm no effect repeats before the cycle ends.
+- [ ] Run `cachysaver --list-effects` with default settings and confirm 38 effects (37 TTE plus Cachy Halo); watch one full shuffled cycle and confirm no effect repeats before the cycle ends.
+- [ ] Run `cachysaver --preview-effect cachy_halo`; confirm the wordmark reveals, an orbit circles it, and the preview closes after one cycle without locking.
 - [ ] With two outputs and `outputs = "all"`, confirm one fullscreen instance appears on each output.
 - [ ] Run `./uninstall.sh`; confirm installed binaries and the marked autostart block are removed while personal config remains.
