@@ -1,0 +1,9 @@
+{
+  "settings": {
+    "timeout": "Show after idle seconds",
+    "accent": "Accent color",
+    "cyan": "Cyan",
+    "green": "Green",
+    "amber": "Amber"
+  }
+}

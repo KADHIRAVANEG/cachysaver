@@ -1,0 +1,40 @@
+id = "kadhir/screensaver-cachy"
+name = "Screensaver Cachy"
+version = "0.1.0"
+plugin_api = 36
+author = "kadhir"
+license = "MIT"
+icon = "device-desktop"
+description = "Animated ASCII screensaver for CachyOS desktops using Noctalia 5."
+tags = ["screensaver", "idle", "layer", "cachyos"]
+
+[[service]]
+id = "idle"
+entry = "service.luau"
+
+[[layer]]
+id = "screen"
+entry = "screen.luau"
+layer = "overlay"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "exclusive"
+
+[[setting]]
+key = "timeout"
+type = "int"
+label_key = "settings.timeout"
+default = 120
+min = 10
+max = 240
+
+[[setting]]
+key = "accent"
+type = "select"
+label_key = "settings.accent"
+default = "cyan"
+options = [
+  { value = "cyan", label_key = "settings.cyan" },
+  { value = "green", label_key = "settings.green" },
+  { value = "amber", label_key = "settings.amber" },
+]
