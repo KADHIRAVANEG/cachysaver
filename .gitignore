@@ -1,5 +1,32 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environments and tooling
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.direnv/
+.cache/
+
+# Arch package builds
+pkg/
+src/
 *.pkg.tar.*
-/src/
-/pkg/
+*.src.tar.*
+*.log
+
+# Editors and operating systems
+.idea/
+.vscode/
+*~
+*.swp
+*.swo
+.DS_Store

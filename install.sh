@@ -90,7 +90,7 @@ if $install_widget; then
   fi
   echo 'Noctalia widget and idle action installed. Add cachyos/cachysaver:toggle to a bar in Noctalia settings.'
 fi
-if ! $integrate && [[ -t 0 ]]; then
+if ! $integrate && ! $install_widget && [[ -t 0 ]]; then
   read -r -p 'Add swayidle autostart to niri? [y/N] ' answer
   [[ ${answer,,} == y || ${answer,,} == yes ]] && integrate=true
 fi

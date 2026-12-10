@@ -1,23 +1,42 @@
 # CachySaver
 
-A terminal screensaver for CachyOS + niri, inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and powered by [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects). It shuffles the full TTE effect set and plays every eligible effect once before reshuffling. With TTE 0.15.0 and the default config, that is all 37 effects in Omarchy's `ttfx` set. It is an independent community project.
+CachySaver is an animated terminal screensaver for **CachyOS with niri**. It uses [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects) to rotate through effects and draws a customizable ASCII wordmark. It is inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and is an independent community project.
+
+The default wordmark is **CACHYOS**, drawn in the Delta Corps Priest 1 style used by Omarchy. On first install, you can choose another name, ASCII font, and terminal font. The optional Noctalia bar widget has no text label: accented sparkles mean automatic animations are on; a muted crossed-out monitor means they are off.
+
+## Idle behavior
+
+The recommended integration uses **Noctalia v5's native idle action**. The bar widget controls automatic launch, not an immediate preview.
+
+| Caffeine | CachySaver toggle | Idle result |
+| --- | --- | --- |
+| On | Either | Caffeine keeps the display awake; CachySaver stays closed. |
+| Off | On | CachySaver starts after the configured timeout and shows animations. |
+| Off | Off | CachySaver stays closed; your previous Noctalia monitor-off and idle-suspend settings apply. |
+
+While the toggle is on, the installer temporarily disables Noctalia's monitor-off and idle-suspend actions so the animations remain visible. Turning it off restores their previous **enabled** values. Noctalia's separate lock action is left alone. CachySaver is visual only; it does not secure the session or replace a lock screen. Noctalia's [native idle actions respect Caffeine](https://docs.noctalia.dev/noctalia/v5.6.0/services/idle/).
 
 ## Requirements
 
-- niri, Python 3.11+, Bash, `flock`, and one of kitty, foot, or Alacritty. Noctalia v5 is recommended for Caffeine-aware idle behavior; `swayidle` is supported for niri-only setups. `jq` is needed to place windows on specific outputs.
-- TTE: `paru -S python-terminaltexteffects` (AUR), or `uv tool install terminaltexteffects`.
-- FIGlet for name and ASCII font generation: `sudo pacman -S figlet`, or `uv tool install pyfiglet`. The Arch package depends on `figlet`.
-- Optional: `swaylock` if `lock_after = true`. Locking stays off by default.
+- CachyOS or another Arch-based system running **niri** and **Noctalia v5** for the recommended integration. A niri-only `swayidle` route is also available.
+- Bash, Python 3.11+, `flock` (from `util-linux`), and one supported terminal: Kitty, Foot, or Alacritty. `jq` is needed for niri output placement.
+- TerminalTextEffects (`tte`): `paru -S python-terminaltexteffects` or `uv tool install terminaltexteffects`.
+- FIGlet for wordmark generation: `sudo pacman -S figlet` or `uv tool install pyfiglet`. The Arch package lists `figlet` as a dependency.
+- The default terminal font is `FantasqueSansM Nerd Font Mono`. Install it or choose an installed family at the installer prompt. `font_family` and `font_size` remain editable in the config.
 
-## Install on CachyOS + niri
+## Install with Noctalia (recommended)
+
+From this checkout:
 
 ```bash
-./install.sh --integrate
+./install.sh --widget
 ```
 
-This copies files to `$XDG_DATA_HOME/cachysaver` (default `~/.local/share/cachysaver`), puts an editable configuration and logo at `$XDG_CONFIG_HOME/cachysaver` (default `~/.config/cachysaver`), creates `~/.local/bin/cachysaver`, writes a dedicated swayidle config, and adds one marked swayidle autostart block to niri's `config.kdl`. On first interactive install it asks for a display name (default `CACHYOS`), ASCII font (default `delta`, the Delta Corps Priest 1 style used by Omarchy), and terminal font. Running it again updates the program without replacing your branding or duplicating the autostart block. Without `--integrate`, the script asks before editing niri when run interactively.
+On a first interactive install, press Enter to keep the defaults or enter a display name, ASCII font, and terminal font. The installer copies the program into `~/.local/share/cachysaver`, creates `~/.local/bin/cachysaver`, and places editable settings in `~/.config/cachysaver`. It installs the Noctalia plugin, enables its native idle action, and removes an older CachySaver `swayidle` autostart block if one exists. It preserves your branding and configuration on later runs.
 
-**Add the window rule manually** to `~/.config/niri/config.kdl` from [config/niri-window-rule.kdl.example](config/niri-window-rule.kdl.example):
+Add **`cachyos/cachysaver:toggle`** to your Noctalia bar. Click the icon to enable or disable automatic animations; hover to read its state. If CachySaver previously ran under `swayidle`, stop that already-running process once or log out and back in.
+
+For a fullscreen terminal in niri, add the rule from [config/niri-window-rule.kdl.example](config/niri-window-rule.kdl.example) to `~/.config/niri/config.kdl`:
 
 ```kdl
 window-rule {
@@ -26,37 +45,49 @@ window-rule {
 }
 ```
 
-Then log out and back in so niri reads the rule and starts swayidle. The installer prints these instructions. Check the window app ID with `niri msg windows` if your terminal behaves differently. Niri can match and fullscreen the terminal at creation; CachySaver uses `niri msg` to move a named window to its intended output when `outputs = "all"`.
+Run `niri validate` and log out and back in after changing the niri config. The installer does not add this window rule automatically.
 
-If you want to wire swayidle yourself, copy [config/swayidle.conf.example](config/swayidle.conf.example) into your swayidle config and run `swayidle -C /path/to/config` from niri autostart. Keep its timeout in sync with `idle_timeout` in the TOML file.
-
-## Run and configure
+## Install with swayidle (niri without Noctalia)
 
 ```bash
-cachysaver                 # start now
-cachysaver --stop          # stop all instances (also used by swayidle resume)
-cachysaver --status
-cachysaver --enabled       # enabled or disabled for automatic idle launch
-cachysaver --disable       # turn off automatic launch; stop an active saver
-cachysaver --enable        # turn automatic launch back on
-cachysaver --list-effects  # show the active rotation
+./install.sh --integrate
 ```
 
-Edit `~/.config/cachysaver/config.toml`. Use `ascii_art_path` to point at another text file, or edit `~/.config/cachysaver/branding/screensaver.txt`. `included_effects` and `excluded_effects` filter the rotation; `dev_worm` is excluded by default for compatibility with older TTE versions. TTE 0.15.0 does not include it, so all 37 current effects play. The effect list is discovered from the installed `tte --help`, so it follows TTE upgrades. `outputs = "primary"` targets the currently focused output; `"all"` starts one terminal per connected niri output. `frame_rate` controls TTE speed. After changing `idle_timeout`, rerun `./install.sh --widget` for Noctalia or `./install.sh --integrate` for swayidle. Restart swayidle or log out if using the latter.
+This writes `~/.config/swayidle/cachysaver.conf` and adds a marked `swayidle` autostart block to niri. Add the same niri window rule above, then log out and back in. You can also wire the [example swayidle config](config/swayidle.conf.example) yourself. The `swayidle` route uses the persistent CachySaver toggle, but **Noctalia Caffeine behavior is only guaranteed with the native Noctalia integration**.
 
-To regenerate the logo or select a new font, run `./install.sh --rebrand` for prompts. For an unattended install, use `./install.sh --integrate --name "YOUR NAME" --font delta --terminal-font "DejaVu Sans Mono"`. `font_family` and `font_size` in the TOML file control the fullscreen terminal text; `logo_font` controls FIGlet's ASCII lettering. `figlet -I2` or `pyfiglet -l` lists installed ASCII fonts. A custom `ascii_art_path` takes precedence over generated branding.
+## Use and customize
 
-## Noctalia bar widget
+```bash
+cachysaver                 # preview now
+cachysaver --stop          # close an active preview or idle saver
+cachysaver --status        # running or stopped
+cachysaver --enabled       # enabled or disabled for automatic idle launch
+cachysaver --disable       # disable automatic launch and close an active saver
+cachysaver --enable        # enable automatic launch
+cachysaver --list-effects  # list effects in the rotation
+```
 
-Run `./install.sh --widget` to install the Noctalia v5 bar widget and native idle action. In Noctalia bar settings add `cachyos/cachysaver:toggle`. The widget is icon only: accented sparkles mean automatic animations are on, and a muted crossed-out monitor means they are off. Hover for the full state and click to switch it. Clicking does not show the screensaver immediately. The choice persists across login and reboot. Noctalia's idle action respects Caffeine: with Caffeine on, CachySaver stays away; with Caffeine off and the widget enabled, the animations start at the configured timeout. While enabled, the integration suspends Noctalia's monitor-off and idle-suspend actions so the animations stay visible; disabling the widget restores their previous enabled states. The separate Noctalia lock action remains available. The plugin source is in `noctalia/` and is packaged under `/usr/share/cachysaver/noctalia/`. The installer removes an older CachySaver swayidle autostart block when switching to Noctalia; restart an already-running swayidle process or log out once.
+The default idle timeout is **180 seconds**. Edit `~/.config/cachysaver/config.toml` for the timeout, terminal, font size, output selection, effect filters, and other options. See [cachysaver.toml.example](cachysaver.toml.example) for every setting. `outputs = "primary"` targets the focused niri output; `"all"` starts one terminal per output. CachySaver discovers effects from the installed `tte --help`, then shuffles eligible effects without repeating one until the rotation finishes. With TTE 0.15.0, the default selection contains 37 effects; `dev_worm` is excluded for compatibility with older releases.
 
-The bundled Delta Corps Priest 1 FIGlet font is credited in `fonts/README.md`. CachySaver also supports apostrophes in custom names.
+After changing `idle_timeout`, rerun `./install.sh --widget` for Noctalia or `./install.sh --integrate` for `swayidle`. Restart `swayidle` or log out if using the latter.
 
-On a missing TTE dependency, `cachysaver` prints its install commands. Without a supported terminal, it runs directly in the current interactive TTY. Press any key to exit the terminal renderer if an idle manager's resume command is unavailable. The renderer hides the cursor while active and restores it on exit. Because a screensaver is not a lock screen, it should not be used as one.
+Regenerate the wordmark with interactive prompts:
+
+```bash
+./install.sh --rebrand
+```
+
+For an unattended install, pass the choices directly:
+
+```bash
+./install.sh --widget --name "CACHYOS" --font delta --terminal-font "DejaVu Sans Mono"
+```
+
+`logo_font` is a FIGlet font (`delta` is bundled); `font_family` and `font_size` control the terminal text. You can edit `~/.config/cachysaver/branding/screensaver.txt` directly or set `ascii_art_path` to another text file. An explicit `ascii_art_path` takes precedence over generated branding. The bundled font's author and source are credited in [fonts/README.md](fonts/README.md).
 
 ## Arch package
 
-`PKGBUILD` builds from this checkout with `makepkg -si`. Its TTE dependency is the AUR package `python-terminaltexteffects`; if the package manager cannot resolve AUR dependencies automatically, install that first. For per-user config and niri wiring, run `./install.sh --integrate` from this checkout afterward.
+Build the local package with `makepkg -si`. Its `python-terminaltexteffects` dependency is from the AUR, so install that dependency first if your package manager cannot resolve it. The package installs CachySaver and its Noctalia plugin files under `/usr/share/cachysaver`; run the installer from this checkout afterward for per-user config, the Noctalia widget, and niri wiring.
 
 ## Uninstall
 
@@ -64,8 +95,19 @@ On a missing TTE dependency, `cachysaver` prints its install commands. Without a
 ./uninstall.sh
 ```
 
-It removes the installed user files, dedicated swayidle file, and marked niri autostart block. It leaves your personal config and branding in place. Remove the manually added niri window rule yourself.
+The script removes the user-installed program and plugin, disables the CachySaver Noctalia idle action, restores the monitor-off and idle-suspend enabled values recorded at setup, and removes the marked `swayidle` autostart block. It keeps your personal CachySaver config and branding. Remove the niri window rule manually if you added it.
 
 ## Verify
 
-Run `bash -n bin/* install.sh uninstall.sh`, `shellcheck bin/* install.sh uninstall.sh`, and `python -m py_compile bin/cachysaver-config`. See [test/manual-checklist.md](test/manual-checklist.md) for desktop acceptance checks.
+```bash
+python test/install_test.py
+python test/noctalia_integration_test.py
+bash -n bin/cachysaver bin/cachysaver-noctalia install.sh uninstall.sh
+shellcheck bin/cachysaver bin/cachysaver-noctalia install.sh uninstall.sh
+```
+
+The integration test uses a fake Noctalia CLI and does not change your desktop. Desktop checks are in [test/manual-checklist.md](test/manual-checklist.md).
+
+## License
+
+CachySaver code is licensed under [MIT](LICENSE). The bundled FIGlet font is credited separately in [fonts/README.md](fonts/README.md).
