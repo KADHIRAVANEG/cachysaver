@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two theme-friendly CachySaver animations: Radiance and Signal."""
+"""Colorful CachySaver animations that follow the active Noctalia accent."""
 import argparse
 import colorsys
 import math
@@ -195,7 +195,49 @@ def prism(lines: list[str], progress: float, columns: int, rows: int) -> str:
     return encode(canvas, styles)
 
 
-DRAW = {"cachy_radiance": radiance, "cachy_signal": signal, "cachy_prism": prism}
+def mosaic(lines: list[str], progress: float, columns: int, rows: int) -> str:
+    width, height, canvas, styles = make_canvas(columns, rows)
+    art_width = max(map(len, lines), default=0)
+    x0, y0 = (width - art_width) // 2, (height - len(lines)) // 2
+    tile_width, tile_height = 8, 2
+
+    for y, line in enumerate(lines):
+        for x, char in enumerate(line):
+            if char == " ":
+                continue
+            tile_x, tile_y = x // tile_width, y // tile_height
+            tile_seed = noise(tile_x, tile_y, 21)
+            arrival = 0.13 + tile_seed * 0.27
+            offset_x = round((noise(tile_x, tile_y, 22) - 0.5) * min(width * 0.42, 40))
+            offset_y = round((noise(tile_x, tile_y, 23) - 0.5) * min(height * 0.65, 18))
+            if progress < arrival:
+                movement = 1 - progress / arrival
+            elif progress < 0.75:
+                movement = 0
+            else:
+                departure = (progress - 0.75) / 0.25
+                threshold = tile_seed * 0.3
+                movement = max(0.0, (departure - threshold) / (1 - threshold))
+                if movement >= 0.82:
+                    continue
+
+            px = x0 + x + round(offset_x * movement)
+            py = y0 + y + round(offset_y * movement)
+            style = 3 + (tile_x + tile_y + int(progress * 6)) % 4
+            put(canvas, styles, px, py, char, style)
+            if 0.75 <= progress < 0.96 and movement > 0.3 and x % tile_width == 0:
+                put(canvas, styles, px - 2, py, "·", 7 + tile_x % 2)
+
+    if 0.33 < progress < 0.82 and art_width:
+        # A short color pulse passes over the assembled tiles.
+        pulse_tile = int((progress - 0.33) / 0.49 * (art_width / tile_width + 2))
+        pulse_x = x0 + pulse_tile * tile_width
+        for py in (y0 - 2, y0 + len(lines) + 1):
+            put(canvas, styles, pulse_x, py, "◆", 3 + pulse_tile % 4)
+    return encode(canvas, styles)
+
+
+DRAW = {"cachy_radiance": radiance, "cachy_signal": signal, "cachy_prism": prism, "cachy_mosaic": mosaic}
 
 
 def main() -> None:

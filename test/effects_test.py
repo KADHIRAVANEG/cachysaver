@@ -10,12 +10,13 @@ from unittest.mock import patch
 root = Path(__file__).resolve().parents[1]
 art = root / "branding/screensaver.txt"
 names = subprocess.check_output([root / "bin/cachysaver-effects", "--list"], text=True).splitlines()
-assert len(names) == len(set(names)) == 42, f"expected 42 unique effects, got {len(names)}"
+assert len(names) == len(set(names)) == 43, f"expected 43 unique effects, got {len(names)}"
 assert names.count("cachy_halo") == 1
 assert names.count("cachy_tide") == 1
 assert names.count("cachy_radiance") == 1
 assert names.count("cachy_signal") == 1
 assert names.count("cachy_prism") == 1
+assert names.count("cachy_mosaic") == 1
 halo = subprocess.run(
     [root / "bin/cachysaver-halo", "--input-file", art, "--frame-rate", "20", "--duration", "0.1"],
     stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=5,
@@ -28,24 +29,24 @@ tide = subprocess.run(
 )
 assert tide.returncode == 0 and b"\x1b[H" in tide.stdout, tide.stderr.decode(errors="replace")
 names.remove("cachy_tide")
-duo = runpy.run_path(str(root / "bin/cachysaver-duo"))
+motion = runpy.run_path(str(root / "bin/cachysaver-motion"))
 with tempfile.TemporaryDirectory(prefix="cachysaver-colors-") as temp:
     config_dir = Path(temp) / "niri"
     config_dir.mkdir()
     (config_dir / "noctalia.kdl").write_text('focus-ring { active-color "#ffafd1" }')
     with patch.dict("os.environ", {"XDG_CONFIG_HOME": temp}):
-        assert "\x1b[1;38;2;" in duo["color_styles"]()[3]
+        assert "\x1b[1;38;2;" in motion["color_styles"]()[3]
     (config_dir / "noctalia.kdl").unlink()
     with patch.dict("os.environ", {"XDG_CONFIG_HOME": temp}):
-        assert duo["color_styles"]()[3] == "\x1b[1;36m"
+        assert motion["color_styles"]()[3] == "\x1b[1;36m"
 plain = lambda value: re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", value)
-for effect in ("cachy_radiance", "cachy_signal", "cachy_prism"):
-    frame = duo["DRAW"][effect]
+for effect in ("cachy_radiance", "cachy_signal", "cachy_prism", "cachy_mosaic"):
+    frame = motion["DRAW"][effect]
     midpoint = 0.7 if effect == "cachy_radiance" else 0.79 if effect == "cachy_signal" else 0.6
     assert "ABC" in plain(frame(["ABC", "DEF"], midpoint, 40, 12))
     assert not plain(frame(["ABC", "DEF"], 1.0, 40, 12)).strip()
     completed = subprocess.run(
-        [root / "bin/cachysaver-duo", "--effect", effect, "--input-file", art,
+        [root / "bin/cachysaver-motion", "--effect", effect, "--input-file", art,
          "--frame-rate", "20", "--duration", "0.1"],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=5,
     )
@@ -68,4 +69,4 @@ failures = [(name, error) for name, error in results if error]
 for name, error in failures:
     print(f"{name}: {error}")
 assert not failures, f"{len(failures)} effects failed"
-print(f"{len(names)} TTE effects and five custom animations rendered and exited: PASS")
+print(f"{len(names)} TTE effects and six custom animations rendered and exited: PASS")
