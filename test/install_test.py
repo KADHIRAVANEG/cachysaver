@@ -18,6 +18,7 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     assert (home / ".local/bin/cachysaver").is_symlink()
     assert (home / "data/cachysaver/bin/cachysaver-halo").is_file()
     assert (home / "data/cachysaver/bin/cachysaver-tide").is_file()
+    assert (home / "data/cachysaver/bin/cachysaver-duo").is_file()
     assert (home / "data/cachysaver/bin/cachysaver-banner").is_file()
     assert (home / "data/cachysaver/branding/installer-logo.txt").is_file()
     saver = home / ".local/bin/cachysaver"
