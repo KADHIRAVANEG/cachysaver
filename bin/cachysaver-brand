@@ -15,21 +15,32 @@ def main():
         raise ValueError("display name must be 1-40 printable characters")
     if not re.fullmatch(r"[A-Za-z0-9_-]+", font):
         raise ValueError("font must be a FIGlet font name")
-    renderer = shutil.which("figlet") or shutil.which("pyfiglet")
-    if not renderer:
+    renderers = [path for path in (shutil.which("figlet"), shutil.which("pyfiglet")) if path]
+    if not renderers:
         raise ValueError("FIGlet is missing; install with: sudo pacman -S figlet (or uv tool install pyfiglet)")
     bundled = next((p for p in (Path(__file__).resolve().parents[1] / "fonts/delta.flf", Path(__file__).resolve().parents[1] / "share/cachysaver/fonts/delta.flf") if p.is_file()), None)
-    args = [renderer, "-f", font, "-w", "200", name]
     if font == "delta":
         if bundled is None:
             raise ValueError("bundled Delta font is missing")
-        if Path(renderer).name == "figlet":
-            args[1:1] = ["-d", str(bundled.parent)]
-        else:
-            subprocess.run([renderer, "-L", str(bundled)], check=True, capture_output=True)
-    result = subprocess.run(args, capture_output=True, text=True)
-    if result.returncode or not result.stdout.strip():
-        raise ValueError(result.stderr.strip() or f"font '{font}' could not render the name")
+        if re.search(r"[^A-Za-z ']+", name):
+            raise ValueError("delta supports letters, spaces, and apostrophes only; use ansi_shadow, big, or slant for digits")
+    last_error = ""
+    for renderer in renderers:
+        args = [renderer, "-f", font, "-w", "200", name]
+        if font == "delta":
+            if Path(renderer).name == "figlet":
+                args[1:1] = ["-d", str(bundled.parent)]
+            else:
+                loaded = subprocess.run([renderer, "-L", str(bundled)], capture_output=True, text=True)
+                if loaded.returncode:
+                    last_error = loaded.stderr.strip()
+                    continue
+        result = subprocess.run(args, capture_output=True, text=True)
+        if result.returncode == 0 and result.stdout.strip():
+            break
+        last_error = result.stderr.strip()
+    else:
+        raise ValueError(last_error or f"font '{font}' could not render the name")
     sys.stdout.write("\n".join(line.rstrip() for line in result.stdout.rstrip().splitlines()) + "\n")
 
 

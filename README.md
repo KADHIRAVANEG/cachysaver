@@ -85,6 +85,24 @@ For an unattended install, pass the choices directly:
 
 `logo_font` is a FIGlet font (`delta` is bundled); `font_family` and `font_size` control the terminal text. You can edit `~/.config/cachysaver/branding/screensaver.txt` directly or set `ascii_art_path` to another text file. An explicit `ascii_art_path` takes precedence over generated branding. The bundled font's author and source are credited in [fonts/README.md](fonts/README.md).
 
+### ASCII and terminal fonts
+
+The **ASCII font** makes the large wordmark that TTE animates. These are useful starting points:
+
+| ASCII font | Look | Digits | Availability |
+| --- | --- | --- | --- |
+| `delta` | Omarchy-style dense blocks | No | Bundled with CachySaver |
+| `ansi_shadow` | Bold shaded blocks; a good choice for `JOKER53` | Yes | PyFiglet |
+| `slant` | Angled letters | Yes | Arch FIGlet or PyFiglet |
+| `big` | Wide, clean letters | Yes | Arch FIGlet or PyFiglet |
+| `shadow` | Classic outline with depth | Yes | Arch FIGlet or PyFiglet |
+| `isometric1` | Large 3D lettering | Yes | PyFiglet |
+| `standard` | Compact and readable | Yes | Arch FIGlet or PyFiglet |
+
+`delta` supports letters, spaces, and apostrophes. CachySaver rejects names with digits when that font is selected rather than silently dropping the digits. The [Arch `figlet` package](https://archlinux.org/packages/extra/x86_64/figlet/files/) includes `slant`, `big`, `shadow`, and `standard`; install PyFiglet for `ansi_shadow` and `isometric1`. If both renderers are installed, CachySaver tries FIGlet first and then PyFiglet for fonts FIGlet does not have.
+
+At the **Terminal font** prompt, press Enter to keep `FantasqueSansM Nerd Font Mono`. This is the font used to display the ASCII characters in the fullscreen terminal, separate from the ASCII font above. To see installed terminal font families, run `fc-list : family | sort -u`. Use `fc-match "FantasqueSansM Nerd Font Mono"` to check the default on your system.
+
 ## Arch package
 
 Build the local package with `makepkg -si`. Its `python-terminaltexteffects` dependency is from the AUR, so install that dependency first if your package manager cannot resolve it. The package installs CachySaver and its Noctalia plugin files under `/usr/share/cachysaver`; run the installer from this checkout afterward for per-user config, the Noctalia widget, and niri wiring.
