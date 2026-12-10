@@ -67,7 +67,8 @@ This writes `~/.config/swayidle/cachysaver.conf` and adds a marked `swayidle` au
 ```bash
 cachysaver                 # preview now
 cachysaver --preview       # preview without locking after it closes
-cachysaver --preview-effect cachy_halo  # watch the new animation once
+cachysaver --preview-effect cachy_halo  # watch Cachy Halo once
+cachysaver --preview-effect cachy_tide  # watch the wave animation once
 cachysaver --stop          # close an active preview or idle saver
 cachysaver --status        # running or stopped
 cachysaver --enabled       # enabled or disabled for automatic idle launch
@@ -76,7 +77,7 @@ cachysaver --enable        # enable automatic launch
 cachysaver --list-effects  # list effects in the rotation
 ```
 
-The default idle timeout is **180 seconds**. Edit `~/.config/cachysaver/config.toml` for the timeout, terminal, font size, output selection, effect filters, and other options. See [cachysaver.toml.example](cachysaver.toml.example) for every setting. `outputs = "primary"` targets the focused niri output; `"all"` starts one terminal per output. CachySaver discovers TTE effects from the installed `tte --help`, adds `cachy_halo`, then shuffles eligible effects without repeating one until the rotation finishes. With TTE 0.15.0, the default selection contains **37 TTE effects plus Cachy Halo**. `dev_worm` is excluded for compatibility with older releases. Use `excluded_effects = ["dev_worm", "cachy_halo"]` if you prefer only the TTE effects.
+The default idle timeout is **180 seconds**. Edit `~/.config/cachysaver/config.toml` for the timeout, terminal, font size, output selection, effect filters, and other options. See [cachysaver.toml.example](cachysaver.toml.example) for every setting. `outputs = "primary"` targets the focused niri output; `"all"` starts one terminal per output. CachySaver discovers TTE effects from the installed `tte --help`, adds `cachy_halo` and `cachy_tide`, then shuffles eligible effects without repeating one until the rotation finishes. With TTE 0.15.0, the default selection contains **37 TTE effects plus Cachy Halo and Cachy Tide**. `dev_worm` is excluded for compatibility with older releases. Use `excluded_effects = ["dev_worm", "cachy_halo", "cachy_tide"]` if you prefer only the TTE effects.
 
 After changing `idle_timeout`, rerun `./install.sh --widget` for Noctalia or `./install.sh --integrate` for `swayidle`. Restart `swayidle` or log out if using the latter.
 

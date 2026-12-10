@@ -37,7 +37,7 @@ section() {
   fi
 }
 mkdir -p "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$config_dir/branding" "$bin_home"
-for name in cachysaver cachysaver-banner cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
+for name in cachysaver cachysaver-banner cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-tide cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
   install -m 755 "$source_dir/bin/$name" "$install_dir/bin/$name"
 done
 install -m 644 "$source_dir/branding/screensaver.txt" "$install_dir/branding/screensaver.txt"
