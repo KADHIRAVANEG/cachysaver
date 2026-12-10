@@ -21,12 +21,14 @@ case ${1:-} in
     if [[ -e $disabled_file ]]; then echo disabled; else echo enabled; fi
     exit 0 ;;
   --enable)
+    if [[ -e $config_dir/noctalia-idle-backup ]]; then "$bin_dir/cachysaver-noctalia" on; fi
     rm -f -- "$disabled_file"
     exit 0 ;;
   --disable)
     mkdir -p -- "$config_dir"
     touch -- "$disabled_file"
     "$0" --stop
+    if [[ -e $config_dir/noctalia-idle-backup ]]; then "$bin_dir/cachysaver-noctalia" off; fi
     exit 0 ;;
   --idle)
     [[ ! -e $disabled_file ]] || exit 0 ;;

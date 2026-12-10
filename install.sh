@@ -7,7 +7,7 @@ install_dir=$data_home/cachysaver
 config_dir=$config_home/cachysaver
 bin_home=$HOME/.local/bin
 mkdir -p "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$config_dir/branding" "$bin_home"
-for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cachysaver-pick-terminal cachysaver-render; do
+for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
   install -m 755 "$source_dir/bin/$name" "$install_dir/bin/$name"
 done
 install -m 644 "$source_dir/branding/screensaver.txt" "$install_dir/branding/screensaver.txt"
@@ -78,14 +78,23 @@ if $install_widget; then
   install -m 644 "$source_dir/noctalia/plugin.toml" "$source_dir/noctalia/widget.luau" "$widget_dir/"
   if command -v noctalia >/dev/null; then
     noctalia msg plugins enable cachyos/cachysaver || true
+    "$install_dir/bin/cachysaver-noctalia" setup
+    niri_config=$config_home/niri/config.kdl
+    if [[ -f $niri_config ]] && grep -q 'BEGIN CACHYSAVER AUTOSTART' "$niri_config"; then
+      tmp=$(mktemp)
+      awk '/\/\/ BEGIN CACHYSAVER AUTOSTART/{skip=1; next} /\/\/ END CACHYSAVER AUTOSTART/{skip=0; next} !skip{print}' "$niri_config" > "$tmp"
+      cat "$tmp" > "$niri_config"
+      unlink "$tmp"
+    fi
+    [[ ! -e $config_home/swayidle/cachysaver.conf ]] || unlink "$config_home/swayidle/cachysaver.conf"
   fi
-  echo 'Noctalia widget installed. Add cachyos/cachysaver:toggle to a bar in Noctalia settings.'
+  echo 'Noctalia widget and idle action installed. Add cachyos/cachysaver:toggle to a bar in Noctalia settings.'
 fi
 if ! $integrate && [[ -t 0 ]]; then
   read -r -p 'Add swayidle autostart to niri? [y/N] ' answer
   [[ ${answer,,} == y || ${answer,,} == yes ]] && integrate=true
 fi
-if $integrate; then
+if $integrate && ! $install_widget; then
   command -v swayidle >/dev/null || { echo 'cachysaver: swayidle missing; integration skipped' >&2; exit 2; }
   timeout=$("$install_dir/bin/cachysaver-config" dump | tr '\0' '\n' | head -1)
   mkdir -p "$config_home/swayidle" "$config_home/niri"

@@ -10,7 +10,7 @@ DEFAULTS = {
     "excluded_effects": ["dev_worm"], "frame_rate": 60,
     "ascii_art_path": "", "outputs": "primary", "lock_after": False,
     "font_family": "FantasqueSansM Nerd Font Mono", "font_size": 18,
-    "display_name": "CACHY'OS", "logo_font": "delta",
+    "display_name": "CACHYOS", "logo_font": "delta",
 }
 
 

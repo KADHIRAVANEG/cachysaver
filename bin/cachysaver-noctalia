@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/cachysaver
+backup=$config_dir/noctalia-idle-backup
+command -v noctalia >/dev/null || { echo 'cachysaver: Noctalia is required for this integration' >&2; exit 127; }
+get_bool() {
+  local value
+  value=$(noctalia msg config-get "$1")
+  [[ $value == true || $value == false ]] || { echo "cachysaver: invalid Noctalia value: $1=$value" >&2; exit 2; }
+  printf '%s' "$value"
+}
+set_bool() { noctalia msg config-set "$1" "$2" >/dev/null; }
+case ${1:-} in
+  setup)
+    mkdir -p "$config_dir"
+    if [[ ! -e $backup ]]; then
+      printf '%s\n%s\n' "$(get_bool idle.behavior.screen-off.enabled)" "$(get_bool idle.behavior.lock-and-suspend.enabled)" > "$backup"
+    fi
+    timeout=$("$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/cachysaver-config" dump | tr '\0' '\n' | head -1)
+    noctalia msg config-set idle.behavior.cachysaver.action '"command"' >/dev/null
+    noctalia msg config-set idle.behavior.cachysaver.command '"cachysaver --idle"' >/dev/null
+    noctalia msg config-set idle.behavior.cachysaver.resume_command '"cachysaver --stop"' >/dev/null
+    noctalia msg config-set idle.behavior.cachysaver.timeout "$timeout" >/dev/null
+    "$0" "$(if [[ -e $config_dir/disabled ]]; then echo off; else echo on; fi)"
+    ;;
+  on)
+    [[ -e $backup ]] || { echo 'cachysaver: run Noctalia setup first' >&2; exit 2; }
+    set_bool idle.behavior.screen-off.enabled false
+    set_bool idle.behavior.lock-and-suspend.enabled false
+    set_bool idle.behavior.cachysaver.enabled true
+    ;;
+  off)
+    [[ -e $backup ]] || exit 0
+    set_bool idle.behavior.cachysaver.enabled false
+    { read -r screen_off; read -r suspend; } < "$backup"
+    [[ $screen_off == true || $screen_off == false ]] || exit 2
+    [[ $suspend == true || $suspend == false ]] || exit 2
+    set_bool idle.behavior.screen-off.enabled "$screen_off"
+    set_bool idle.behavior.lock-and-suspend.enabled "$suspend"
+    ;;
+  *) echo 'usage: cachysaver-noctalia {setup|on|off}' >&2; exit 2 ;;
+esac

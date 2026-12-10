@@ -2,7 +2,8 @@
 
 - [ ] On a fresh CachyOS + niri session, run `./install.sh --integrate`, add the niri rule, log out/in, and confirm idle at the configured timeout opens CachySaver fullscreen.
 - [ ] Press a key and move the mouse in separate runs. Confirm each closes the terminal and `swayidle` runs `cachysaver --stop`.
-- [ ] While visible, run `systemd-inhibit --list` and confirm a CachySaver sleep blocker is present. Confirm it disappears after exit.
+- [ ] With Noctalia Caffeine on, wait past the saver timeout and confirm CachySaver stays closed.
+- [ ] With Caffeine off and CachySaver enabled, confirm the saver appears and monitor-off/suspend actions remain disabled until the widget is turned off.
 - [ ] Set a custom `ascii_art_path`; confirm the rendered art changes.
 - [ ] Exclude an effect and confirm it is never chosen across repeated runs.
 - [ ] Run `cachysaver --list-effects` with default settings and confirm 37 effects; watch one full shuffled cycle and confirm no effect repeats before the cycle ends.

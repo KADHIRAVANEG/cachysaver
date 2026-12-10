@@ -28,6 +28,7 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     assert original_art.strip()
     assert "▄" in original_art
     assert 'logo_font = "delta"' in (home / "config/cachysaver/config.toml").read_text()
+    assert 'display_name = "CACHYOS"' in (home / "config/cachysaver/config.toml").read_text()
     subprocess.run([root / "install.sh", "--rebrand", "--name", "NOVA", "--font", "standard", "--terminal-font", "DejaVu Sans Mono"], env=env, check=True, capture_output=True)
     custom_art = (home / "config/cachysaver/branding/screensaver.txt").read_text()
     assert custom_art != original_art
