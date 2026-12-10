@@ -23,7 +23,7 @@ esac
 command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
 command -v systemd-inhibit >/dev/null || { echo 'cachysaver: systemd-inhibit is required' >&2; exit 127; }
 mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)
-(( ${#cfg[@]} == 8 )) || { echo 'cachysaver: invalid config' >&2; exit 2; }
+(( ${#cfg[@]} == 12 )) || { echo 'cachysaver: invalid config' >&2; exit 2; }
 [[ -s ${cfg[5]} ]] || { printf 'cachysaver: ASCII art missing: %s\n' "${cfg[5]}" >&2; exit 2; }
 exec 9>"$run_dir/launcher.lock"
 flock -n 9 || exit 0
@@ -64,9 +64,9 @@ fi
 for output in "${outputs[@]}"; do
   title="CachySaver:$output"
   case $terminal in
-    kitty) cmd=(kitty --class cachysaver --title "$title" "$bin_dir/cachysaver-render") ;;
-    foot) cmd=(foot --app-id cachysaver --title "$title" "$bin_dir/cachysaver-render") ;;
-    alacritty) cmd=(alacritty --class cachysaver --title "$title" -e "$bin_dir/cachysaver-render") ;;
+    kitty) cmd=(kitty --class cachysaver --title "$title" -o "font_family=${cfg[8]}" -o "font_size=${cfg[9]}" "$bin_dir/cachysaver-render") ;;
+    foot) cmd=(foot --app-id cachysaver --title "$title" -o "font=${cfg[8]}:size=${cfg[9]}" "$bin_dir/cachysaver-render") ;;
+    alacritty) cmd=(alacritty --class cachysaver --title "$title" -o "font.normal.family=\"${cfg[8]}\"" -o "font.size=${cfg[9]}" -e "$bin_dir/cachysaver-render") ;;
     *) echo "cachysaver: unsupported terminal: $terminal" >&2; exit 2 ;;
   esac
   setsid systemd-inhibit --what=sleep --mode=block --who=CachySaver --why='Screensaver active' "${cmd[@]}" 9>&- &

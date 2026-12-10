@@ -2,7 +2,7 @@
 set -euo pipefail
 bin_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
 mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)
-(( ${#cfg[@]} == 8 )) || { echo 'cachysaver: invalid config' >&2; exit 2; }
+(( ${#cfg[@]} == 12 )) || { echo 'cachysaver: invalid config' >&2; exit 2; }
 art=${cfg[5]}
 [[ -s $art ]] || { printf 'cachysaver: ASCII art missing: %s\n' "$art" >&2; exit 2; }
 command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }

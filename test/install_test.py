@@ -14,8 +14,19 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     assert niri.count("BEGIN CACHYSAVER AUTOSTART") == 1
     assert "timeout 180" in (home / "config/swayidle/cachysaver.conf").read_text()
     assert (home / ".local/bin/cachysaver").is_symlink()
+    original_art = (home / "config/cachysaver/branding/screensaver.txt").read_text()
+    assert original_art.strip()
+    subprocess.run([root / "install.sh", "--rebrand", "--name", "NOVA", "--font", "standard", "--terminal-font", "DejaVu Sans Mono"], env=env, check=True, capture_output=True)
+    custom_art = (home / "config/cachysaver/branding/screensaver.txt").read_text()
+    assert custom_art != original_art
+    config = (home / "config/cachysaver/config.toml").read_text()
+    assert 'display_name = "NOVA"' in config
+    assert 'logo_font = "standard"' in config
+    assert 'font_family = "DejaVu Sans Mono"' in config
+    subprocess.run([root / "install.sh"], env=env, check=True, capture_output=True)
+    assert (home / "config/cachysaver/branding/screensaver.txt").read_text() == custom_art
     subprocess.run([root / "uninstall.sh"], env=env, check=True, capture_output=True)
     assert "CACHYSAVER AUTOSTART" not in (home / "config/niri/config.kdl").read_text()
     assert not (home / ".local/bin/cachysaver").exists()
     assert (home / "config/cachysaver/config.toml").exists()
-print("install twice and uninstall: PASS")
+print("install, rebrand, preserve, uninstall: PASS")

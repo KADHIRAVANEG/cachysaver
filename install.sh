@@ -7,11 +7,15 @@ install_dir=$data_home/cachysaver
 config_dir=$config_home/cachysaver
 bin_home=$HOME/.local/bin
 mkdir -p "$install_dir/bin" "$install_dir/branding" "$config_dir/branding" "$bin_home"
-for name in cachysaver cachysaver-config cachysaver-effects cachysaver-pick-terminal cachysaver-render; do
+for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cachysaver-pick-terminal cachysaver-render; do
   install -m 755 "$source_dir/bin/$name" "$install_dir/bin/$name"
 done
 install -m 644 "$source_dir/branding/screensaver.txt" "$install_dir/branding/screensaver.txt"
-if [[ ! -e $config_dir/config.toml ]]; then install -m 644 "$source_dir/cachysaver.toml.example" "$config_dir/config.toml"; fi
+first_install=false
+if [[ ! -e $config_dir/config.toml ]]; then
+  install -m 644 "$source_dir/cachysaver.toml.example" "$config_dir/config.toml"
+  first_install=true
+fi
 if [[ ! -e $config_dir/branding/screensaver.txt ]]; then install -m 644 "$source_dir/branding/screensaver.txt" "$config_dir/branding/screensaver.txt"; fi
 if [[ -e $bin_home/cachysaver && ! -L $bin_home/cachysaver ]]; then
   echo "cachysaver: $bin_home/cachysaver exists and is not a symlink" >&2; exit 2
@@ -20,11 +24,55 @@ ln -sfn "$install_dir/bin/cachysaver" "$bin_home/cachysaver"
 if ! command -v tte >/dev/null; then echo 'Install TTE: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)'; fi
 if ! command -v swayidle >/dev/null; then echo 'Install swayidle: sudo pacman -S swayidle'; fi
 integrate=false
-case ${1:-} in
-  --integrate) integrate=true ;;
-  '') if [[ -t 0 ]]; then read -r -p 'Add swayidle autostart to niri? [y/N] ' answer; [[ ${answer,,} == y || ${answer,,} == yes ]] && integrate=true; fi ;;
-  *) echo 'usage: ./install.sh [--integrate]' >&2; exit 2 ;;
-esac
+rebrand=false
+requested_name=''
+requested_font=''
+requested_terminal_font=''
+while (( $# )); do
+  case $1 in
+    --integrate) integrate=true; shift ;;
+    --rebrand) rebrand=true; shift ;;
+    --name) requested_name=${2:?name required}; rebrand=true; shift 2 ;;
+    --font) requested_font=${2:?font required}; rebrand=true; shift 2 ;;
+    --terminal-font) requested_terminal_font=${2:?font family required}; rebrand=true; shift 2 ;;
+    *) echo 'usage: ./install.sh [--integrate] [--rebrand] [--name NAME] [--font FIGLET_FONT] [--terminal-font FAMILY]' >&2; exit 2 ;;
+  esac
+done
+if $first_install || $rebrand; then
+  mapfile -d '' -t cfg < <("$install_dir/bin/cachysaver-config" dump)
+  display_name=${requested_name:-${cfg[10]}}
+  logo_font=${requested_font:-${cfg[11]}}
+  terminal_font=${requested_terminal_font:-${cfg[8]}}
+  if [[ -t 0 ]]; then
+    if [[ -z $requested_name ]]; then read -r -p "Display name [$display_name]: " answer; display_name=${answer:-$display_name}; fi
+    if [[ -z $requested_font ]]; then read -r -p "ASCII font [$logo_font]: " answer; logo_font=${answer:-$logo_font}; fi
+    if [[ -z $requested_terminal_font ]]; then read -r -p "Terminal font [$terminal_font]: " answer; terminal_font=${answer:-$terminal_font}; fi
+  fi
+  temp_art=$(mktemp "$config_dir/branding/.screensaver.XXXXXX")
+  if ! "$install_dir/bin/cachysaver-brand" "$display_name" "$logo_font" > "$temp_art"; then
+    unlink "$temp_art"
+    exit 2
+  fi
+  mv "$temp_art" "$config_dir/branding/screensaver.txt"
+  python - "$config_dir/config.toml" "$display_name" "$logo_font" "$terminal_font" <<'PY'
+import json, re, sys
+from pathlib import Path
+path = Path(sys.argv[1])
+content = path.read_text()
+for key, value in zip(('display_name', 'logo_font', 'font_family'), sys.argv[2:]):
+    line = f'{key} = {json.dumps(value)}'
+    pattern = rf'^{key}\s*=.*$'
+    if re.search(pattern, content, re.MULTILINE):
+        content = re.sub(pattern, lambda _match: line, content, count=1, flags=re.MULTILINE)
+    else:
+        content += '\n' + line + '\n'
+path.write_text(content)
+PY
+fi
+if ! $integrate && [[ -t 0 ]]; then
+  read -r -p 'Add swayidle autostart to niri? [y/N] ' answer
+  [[ ${answer,,} == y || ${answer,,} == yes ]] && integrate=true
+fi
 if $integrate; then
   command -v swayidle >/dev/null || { echo 'cachysaver: swayidle missing; integration skipped' >&2; exit 2; }
   timeout=$("$install_dir/bin/cachysaver-config" dump | tr '\0' '\n' | head -1)

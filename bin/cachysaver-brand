@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Render a custom display name as FIGlet ASCII art."""
+import re
+import shutil
+import subprocess
+import sys
+
+
+def main():
+    if len(sys.argv) != 3:
+        raise ValueError("usage: cachysaver-brand NAME FONT")
+    name, font = sys.argv[1:]
+    if not name or len(name) > 40 or not name.isprintable():
+        raise ValueError("display name must be 1-40 printable characters")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", font):
+        raise ValueError("font must be a FIGlet font name")
+    renderer = shutil.which("figlet") or shutil.which("pyfiglet")
+    if not renderer:
+        raise ValueError("FIGlet is missing; install with: sudo pacman -S figlet (or uv tool install pyfiglet)")
+    result = subprocess.run([renderer, "-f", font, "-w", "200", name], capture_output=True, text=True)
+    if result.returncode or not result.stdout.strip():
+        raise ValueError(result.stderr.strip() or f"font '{font}' could not render the name")
+    sys.stdout.write("\n".join(line.rstrip() for line in result.stdout.rstrip().splitlines()) + "\n")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except ValueError as error:
+        print(f"cachysaver: branding error: {error}", file=sys.stderr)
+        sys.exit(2)

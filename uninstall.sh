@@ -5,7 +5,7 @@ data_home=${XDG_DATA_HOME:-$HOME/.local/share}
 install_dir=$data_home/cachysaver
 link=$HOME/.local/bin/cachysaver
 if [[ -L $link && $(readlink "$link") == "$install_dir/bin/cachysaver" ]]; then unlink "$link"; fi
-for name in cachysaver cachysaver-config cachysaver-effects cachysaver-pick-terminal cachysaver-render; do
+for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cachysaver-pick-terminal cachysaver-render; do
   [[ ! -e $install_dir/bin/$name ]] || unlink "$install_dir/bin/$name"
 done
 [[ ! -e $install_dir/branding/screensaver.txt ]] || unlink "$install_dir/branding/screensaver.txt"

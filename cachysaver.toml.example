@@ -6,3 +6,7 @@ frame_rate = 60
 ascii_art_path = ""           # empty = XDG_CONFIG_HOME/cachysaver/branding/screensaver.txt
 outputs = "primary"           # primary or all
 lock_after = false             # only if swaylock is installed; false by default
+font_family = "FantasqueSansM Nerd Font Mono"
+font_size = 18
+display_name = "CACHY'OS"
+logo_font = "slant"             # FIGlet font for generated ASCII branding
