@@ -1,6 +1,6 @@
 # Screensaver Cachy
 
-An Omarchy-inspired ASCII screensaver built as a native **Noctalia 5 plugin** for CachyOS desktops. It uses Noctalia's idle API and full-screen Wayland layer surfaces. It appears on every output after 120 seconds idle and disappears on user input. No extra daemon or browser is required.
+An Omarchy-inspired animated ASCII screensaver built as a native **Noctalia 5 plugin** for CachyOS desktops. It uses Noctalia's idle API and full-screen Wayland layer surfaces. It cycles through assemble, digital rain, dissolve, and signal wave effects independently on each output after 150 seconds idle and disappears on user input. No extra daemon or browser is required.
 
 The screensaver is visual only. Noctalia still handles locking, display power, and suspend independently. Set the screensaver timeout below your lock/suspend timeout.
 
