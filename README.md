@@ -2,7 +2,7 @@
 
 CachySaver is an animated terminal screensaver for **CachyOS with niri**. It uses [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects) to rotate through effects and draws a customizable ASCII wordmark. It is inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and is an independent community project.
 
-The default wordmark is **CACHYOS**, drawn in the Delta Corps Priest 1 style used by Omarchy. On first install, you can choose another name, ASCII font, and terminal font. The optional Noctalia bar widget has no text label: accented sparkles mean automatic animations are on; a muted crossed-out monitor means they are off.
+The default wordmark is **CACHYOS**, drawn in the Delta Corps Priest 1 style used by Omarchy. On first install, you can choose another name, ASCII font, and terminal font. The optional Noctalia bar widget has no text label: a green filled monitor means automatic animations are on; a pale outlined monitor means they are off.
 
 ## Idle behavior
 
