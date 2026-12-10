@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 
 def main():
@@ -17,7 +18,16 @@ def main():
     renderer = shutil.which("figlet") or shutil.which("pyfiglet")
     if not renderer:
         raise ValueError("FIGlet is missing; install with: sudo pacman -S figlet (or uv tool install pyfiglet)")
-    result = subprocess.run([renderer, "-f", font, "-w", "200", name], capture_output=True, text=True)
+    bundled = next((p for p in (Path(__file__).resolve().parents[1] / "fonts/delta.flf", Path(__file__).resolve().parents[1] / "share/cachysaver/fonts/delta.flf") if p.is_file()), None)
+    args = [renderer, "-f", font, "-w", "200", name]
+    if font == "delta":
+        if bundled is None:
+            raise ValueError("bundled Delta font is missing")
+        if Path(renderer).name == "figlet":
+            args[1:1] = ["-d", str(bundled.parent)]
+        else:
+            subprocess.run([renderer, "-L", str(bundled)], check=True, capture_output=True)
+    result = subprocess.run(args, capture_output=True, text=True)
     if result.returncode or not result.stdout.strip():
         raise ValueError(result.stderr.strip() or f"font '{font}' could not render the name")
     sys.stdout.write("\n".join(line.rstrip() for line in result.stdout.rstrip().splitlines()) + "\n")

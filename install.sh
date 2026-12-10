@@ -6,11 +6,12 @@ data_home=${XDG_DATA_HOME:-$HOME/.local/share}
 install_dir=$data_home/cachysaver
 config_dir=$config_home/cachysaver
 bin_home=$HOME/.local/bin
-mkdir -p "$install_dir/bin" "$install_dir/branding" "$config_dir/branding" "$bin_home"
+mkdir -p "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$config_dir/branding" "$bin_home"
 for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cachysaver-pick-terminal cachysaver-render; do
   install -m 755 "$source_dir/bin/$name" "$install_dir/bin/$name"
 done
 install -m 644 "$source_dir/branding/screensaver.txt" "$install_dir/branding/screensaver.txt"
+install -m 644 "$source_dir/fonts/delta.flf" "$install_dir/fonts/delta.flf"
 first_install=false
 if [[ ! -e $config_dir/config.toml ]]; then
   install -m 644 "$source_dir/cachysaver.toml.example" "$config_dir/config.toml"
@@ -28,6 +29,7 @@ rebrand=false
 requested_name=''
 requested_font=''
 requested_terminal_font=''
+install_widget=false
 while (( $# )); do
   case $1 in
     --integrate) integrate=true; shift ;;
@@ -35,7 +37,8 @@ while (( $# )); do
     --name) requested_name=${2:?name required}; rebrand=true; shift 2 ;;
     --font) requested_font=${2:?font required}; rebrand=true; shift 2 ;;
     --terminal-font) requested_terminal_font=${2:?font family required}; rebrand=true; shift 2 ;;
-    *) echo 'usage: ./install.sh [--integrate] [--rebrand] [--name NAME] [--font FIGLET_FONT] [--terminal-font FAMILY]' >&2; exit 2 ;;
+    --widget) install_widget=true; shift ;;
+    *) echo 'usage: ./install.sh [--integrate] [--widget] [--rebrand] [--name NAME] [--font FIGLET_FONT] [--terminal-font FAMILY]' >&2; exit 2 ;;
   esac
 done
 if $first_install || $rebrand; then
@@ -68,6 +71,15 @@ for key, value in zip(('display_name', 'logo_font', 'font_family'), sys.argv[2:]
         content += '\n' + line + '\n'
 path.write_text(content)
 PY
+fi
+if $install_widget; then
+  widget_dir=$data_home/noctalia/plugins/cachysaver
+  mkdir -p "$widget_dir"
+  install -m 644 "$source_dir/noctalia/plugin.toml" "$source_dir/noctalia/widget.luau" "$widget_dir/"
+  if command -v noctalia >/dev/null; then
+    noctalia msg plugins enable cachyos/cachysaver || true
+  fi
+  echo 'Noctalia widget installed. Add cachyos/cachysaver:toggle to a bar in Noctalia settings.'
 fi
 if ! $integrate && [[ -t 0 ]]; then
   read -r -p 'Add swayidle autostart to niri? [y/N] ' answer

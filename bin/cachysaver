@@ -21,7 +21,6 @@ case ${1:-} in
   *) echo 'usage: cachysaver [--stop|--status|--list-effects]' >&2; exit 2 ;;
 esac
 command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
-command -v systemd-inhibit >/dev/null || { echo 'cachysaver: systemd-inhibit is required' >&2; exit 127; }
 mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)
 (( ${#cfg[@]} == 12 )) || { echo 'cachysaver: invalid config' >&2; exit 2; }
 [[ -s ${cfg[5]} ]] || { printf 'cachysaver: ASCII art missing: %s\n' "${cfg[5]}" >&2; exit 2; }
@@ -45,7 +44,7 @@ else
 fi
 if [[ -z $terminal ]]; then
   if [[ -t 0 && -t 1 ]]; then
-    systemd-inhibit --what=sleep --mode=block --who=CachySaver --why='Screensaver active' "$bin_dir/cachysaver-render"
+    "$bin_dir/cachysaver-render"
     exit $?
   fi
   echo 'cachysaver: no supported terminal found and no interactive TTY' >&2
@@ -69,7 +68,7 @@ for output in "${outputs[@]}"; do
     alacritty) cmd=(alacritty --class cachysaver --title "$title" -o "font.normal.family=\"${cfg[8]}\"" -o "font.size=${cfg[9]}" -e "$bin_dir/cachysaver-render") ;;
     *) echo "cachysaver: unsupported terminal: $terminal" >&2; exit 2 ;;
   esac
-  setsid systemd-inhibit --what=sleep --mode=block --who=CachySaver --why='Screensaver active' "${cmd[@]}" 9>&- &
+  setsid "${cmd[@]}" 9>&- &
   children+=("$!")
   if [[ $output != default ]] && command -v niri >/dev/null && command -v jq >/dev/null; then
     for _ in {1..30}; do

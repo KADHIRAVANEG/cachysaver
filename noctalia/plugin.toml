@@ -1,0 +1,13 @@
+id = "cachyos/cachysaver"
+name = "CachySaver"
+version = "0.4.0"
+plugin_api = 24
+author = "CachySaver contributors"
+license = "MIT"
+icon = "sparkles"
+description = "Launch and stop the CachySaver animated screensaver"
+tags = ["bar", "screensaver"]
+
+[[widget]]
+id = "toggle"
+entry = "widget.luau"

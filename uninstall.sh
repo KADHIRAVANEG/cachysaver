@@ -9,7 +9,15 @@ for name in cachysaver cachysaver-brand cachysaver-config cachysaver-effects cac
   [[ ! -e $install_dir/bin/$name ]] || unlink "$install_dir/bin/$name"
 done
 [[ ! -e $install_dir/branding/screensaver.txt ]] || unlink "$install_dir/branding/screensaver.txt"
-rmdir "$install_dir/bin" "$install_dir/branding" "$install_dir" 2>/dev/null || true
+[[ ! -e $install_dir/fonts/delta.flf ]] || unlink "$install_dir/fonts/delta.flf"
+rmdir "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$install_dir" 2>/dev/null || true
+widget_dir=$data_home/noctalia/plugins/cachysaver
+if [[ -f $widget_dir/plugin.toml ]] && grep -q '^id = "cachyos/cachysaver"$' "$widget_dir/plugin.toml"; then
+  if command -v noctalia >/dev/null; then noctalia msg plugins disable cachyos/cachysaver >/dev/null 2>&1 || true; fi
+  unlink "$widget_dir/plugin.toml"
+  [[ ! -e $widget_dir/widget.luau ]] || unlink "$widget_dir/widget.luau"
+  rmdir "$widget_dir" 2>/dev/null || true
+fi
 [[ ! -e $config_home/swayidle/cachysaver.conf ]] || unlink "$config_home/swayidle/cachysaver.conf"
 niri_config=$config_home/niri/config.kdl
 if [[ -f $niri_config ]] && grep -q 'BEGIN CACHYSAVER AUTOSTART' "$niri_config"; then

@@ -9,4 +9,4 @@ lock_after = false             # only if swaylock is installed; false by default
 font_family = "FantasqueSansM Nerd Font Mono"
 font_size = 18
 display_name = "CACHY'OS"
-logo_font = "slant"             # FIGlet font for generated ASCII branding
+logo_font = "delta"             # Delta Corps Priest 1 style, or another FIGlet font
