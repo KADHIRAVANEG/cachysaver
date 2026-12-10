@@ -138,6 +138,7 @@ shellcheck bin/cachysaver bin/cachysaver-noctalia install.sh uninstall.sh
 The integration test uses a fake Noctalia CLI and does not change your desktop. Desktop checks are in [test/manual-checklist.md](test/manual-checklist.md).
 
 The transparent GitHub wordmark has [light](assets/cachysaver-logo.svg) and [dark](assets/cachysaver-logo-dark.svg) variants, generated from the bundled Delta font. Run `python tools/generate_logo.py` to rebuild them and the compact installer logo after changing that font.
+The Noctalia store [thumbnail](noctalia/thumbnail.webp) was exported with Noctalia's thumbnail generator using a [real CachySaver terminal capture](assets/noctalia-terminal-preview.png) from niri.
 
 ## License
 
