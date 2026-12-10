@@ -45,9 +45,12 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-colors-") as temp:
 plain = lambda value: re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", value)
 drive_early = plain(motion["drive"](["ABC"], 0.3, 120, 45))
 assert "▀" in drive_early and "ABC" not in drive_early
+drive_pieces = plain(motion["drive"](["ABC"], 0.6, 120, 45))
+assert "▪" in drive_pieces and "ABC" not in drive_pieces
+assert "ABC" in plain(motion["drive"](["ABC"], 0.85, 120, 45))
 for effect in ("cachy_radiance", "cachy_signal", "cachy_prism", "cachy_mosaic", "cachy_butterfly", "cachy_aurora", "cachy_drive"):
     frame = motion["DRAW"][effect]
-    midpoint = 0.9 if effect == "cachy_butterfly" else 0.75 if effect == "cachy_drive" else 0.7 if effect == "cachy_radiance" else 0.79 if effect == "cachy_signal" else 0.6
+    midpoint = 0.9 if effect == "cachy_butterfly" else 0.92 if effect == "cachy_drive" else 0.7 if effect == "cachy_radiance" else 0.79 if effect == "cachy_signal" else 0.6
     assert "ABC" in plain(frame(["ABC", "DEF"], midpoint, 40, 12))
     assert not plain(frame(["ABC", "DEF"], 1.0, 40, 12)).strip()
     completed = subprocess.run(
