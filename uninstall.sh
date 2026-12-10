@@ -17,8 +17,11 @@ done
 [[ ! -e $install_dir/fonts/delta.flf ]] || unlink "$install_dir/fonts/delta.flf"
 rmdir "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$install_dir" 2>/dev/null || true
 widget_dir=$data_home/noctalia/plugins/cachysaver
-if [[ -f $widget_dir/plugin.toml ]] && grep -q '^id = "cachyos/cachysaver"$' "$widget_dir/plugin.toml"; then
-  if command -v noctalia >/dev/null; then noctalia msg plugins disable cachyos/cachysaver >/dev/null 2>&1 || true; fi
+if [[ -f $widget_dir/plugin.toml ]] && grep -Eq '^id = "(cachyos|kadhiravaneg)/cachysaver"$' "$widget_dir/plugin.toml"; then
+  if command -v noctalia >/dev/null; then
+    noctalia msg plugins disable cachyos/cachysaver >/dev/null 2>&1 || true
+    noctalia msg plugins disable kadhiravaneg/cachysaver >/dev/null 2>&1 || true
+  fi
   unlink "$widget_dir/plugin.toml"
   [[ ! -e $widget_dir/widget.luau ]] || unlink "$widget_dir/widget.luau"
   rmdir "$widget_dir" 2>/dev/null || true

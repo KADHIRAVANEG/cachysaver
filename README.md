@@ -41,7 +41,7 @@ On a first interactive install, press Enter to keep the defaults or enter a disp
 
 The terminal installer shows a compact, colorful CACHYSAVER block logo when the terminal is wide enough. It falls back to a short title in narrow terminals and prints plain text in logs or when `NO_COLOR=1` is set.
 
-Add **`cachyos/cachysaver:toggle`** to your Noctalia bar. Click the icon to enable or disable automatic animations; hover to read its state. If CachySaver previously ran under `swayidle`, stop that already-running process once or log out and back in.
+Add **`kadhiravaneg/cachysaver:toggle`** to your Noctalia bar. Click the icon to enable or disable automatic animations; hover to read its state. If CachySaver previously ran under `swayidle`, stop that already-running process once or log out and back in. If you used the older `cachyos/cachysaver:toggle` widget, remove it from the bar and add the new ID after reinstalling.
 
 For a fullscreen terminal in niri, add the rule from [config/niri-window-rule.kdl.example](config/niri-window-rule.kdl.example) to `~/.config/niri/config.kdl`:
 

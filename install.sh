@@ -90,9 +90,12 @@ if $install_widget; then
   section 'NOCTALIA INTEGRATION'
   widget_dir=$data_home/noctalia/plugins/cachysaver
   mkdir -p "$widget_dir"
+  if [[ -f $widget_dir/plugin.toml ]] && grep -q '^id = "cachyos/cachysaver"$' "$widget_dir/plugin.toml"; then
+    if command -v noctalia >/dev/null; then noctalia msg plugins disable cachyos/cachysaver >/dev/null 2>&1 || true; fi
+  fi
   install -m 644 "$source_dir/noctalia/plugin.toml" "$source_dir/noctalia/widget.luau" "$widget_dir/"
   if command -v noctalia >/dev/null; then
-    noctalia msg plugins enable cachyos/cachysaver || true
+    noctalia msg plugins enable kadhiravaneg/cachysaver || true
     "$install_dir/bin/cachysaver-noctalia" setup
     niri_config=$config_home/niri/config.kdl
     if [[ -f $niri_config ]] && grep -q 'BEGIN CACHYSAVER AUTOSTART' "$niri_config"; then
@@ -103,7 +106,7 @@ if $install_widget; then
     fi
     [[ ! -e $config_home/swayidle/cachysaver.conf ]] || unlink "$config_home/swayidle/cachysaver.conf"
   fi
-  echo 'Noctalia widget and idle action installed. Add cachyos/cachysaver:toggle to a bar in Noctalia settings.'
+  echo 'Noctalia widget and idle action installed. Add kadhiravaneg/cachysaver:toggle to a bar in Noctalia settings.'
 fi
 if ! $integrate && ! $install_widget && [[ -t 0 ]]; then
   read -r -p 'Add swayidle autostart to niri? [y/N] ' answer

@@ -1,3 +1,4 @@
+--!nonstrict
 local enabled = true
 
 local function paint()
