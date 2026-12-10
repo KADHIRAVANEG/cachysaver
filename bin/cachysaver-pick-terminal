@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+override=${1:-}
+if [[ -n $override ]]; then
+  if command -v "$override" >/dev/null 2>&1; then printf '%s\n' "$override"; exit 0; fi
+  printf 'cachysaver: terminal %s is unavailable\n' "$override" >&2
+  exit 2
+fi
+for terminal in kitty foot alacritty; do
+  if command -v "$terminal" >/dev/null 2>&1; then printf '%s\n' "$terminal"; exit 0; fi
+done
+exit 1

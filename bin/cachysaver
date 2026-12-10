@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bin_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+run_dir=${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/cachysaver-${UID}
+mkdir -p "$run_dir"
+chmod 700 "$run_dir"
+pid_file=$run_dir/launcher.pid
+case ${1:-} in
+  --stop)
+    if [[ -s $pid_file ]]; then
+      read -r pid < "$pid_file"
+      if [[ $pid =~ ^[0-9]+$ ]]; then kill -TERM "$pid" 2>/dev/null || true; fi
+    fi
+    exit 0 ;;
+  --status)
+    if [[ -s $pid_file ]] && kill -0 "$(cat "$pid_file")" 2>/dev/null; then echo running; else echo stopped; fi
+    exit 0 ;;
+  '') ;;
+  *) echo 'usage: cachysaver [--stop|--status]' >&2; exit 2 ;;
+esac
+command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
+command -v systemd-inhibit >/dev/null || { echo 'cachysaver: systemd-inhibit is required' >&2; exit 127; }
+mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)
+(( ${#cfg[@]} == 8 )) || { echo 'cachysaver: invalid config' >&2; exit 2; }
+[[ -s ${cfg[5]} ]] || { printf 'cachysaver: ASCII art missing: %s\n' "${cfg[5]}" >&2; exit 2; }
+exec 9>"$run_dir/launcher.lock"
+flock -n 9 || exit 0
+printf '%s\n' "$$" > "$pid_file"
+children=()
+cleanup() {
+  for pid in "${children[@]}"; do kill -TERM -- "-$pid" 2>/dev/null || true; done
+  wait 2>/dev/null || true
+  unlink "$pid_file" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM HUP
+terminal=''
+if picked=$("$bin_dir/cachysaver-pick-terminal" "${cfg[1]}"); then
+  terminal=$picked
+else
+  pick_status=$?
+  if (( pick_status != 1 )); then exit "$pick_status"; fi
+fi
+if [[ -z $terminal ]]; then
+  if [[ -t 0 && -t 1 ]]; then
+    systemd-inhibit --what=sleep --mode=block --who=CachySaver --why='Screensaver active' "$bin_dir/cachysaver-render"
+    exit $?
+  fi
+  echo 'cachysaver: no supported terminal found and no interactive TTY' >&2
+  exit 2
+fi
+command -v swayidle >/dev/null || echo 'cachysaver: swayidle missing; install with: sudo pacman -S swayidle' >&2
+outputs=()
+if command -v niri >/dev/null && command -v jq >/dev/null; then
+  if [[ ${cfg[6]} == all ]]; then
+    mapfile -t outputs < <(niri msg --json outputs | jq -r 'keys[]')
+  else
+    mapfile -t outputs < <(niri msg --json focused-output | jq -r '.name')
+  fi
+fi
+(( ${#outputs[@]} )) || outputs=(default)
+for output in "${outputs[@]}"; do
+  title="CachySaver:$output"
+  case $terminal in
+    kitty) cmd=(kitty --class cachysaver --title "$title" "$bin_dir/cachysaver-render") ;;
+    foot) cmd=(foot --app-id cachysaver --title "$title" "$bin_dir/cachysaver-render") ;;
+    alacritty) cmd=(alacritty --class cachysaver --title "$title" -e "$bin_dir/cachysaver-render") ;;
+    *) echo "cachysaver: unsupported terminal: $terminal" >&2; exit 2 ;;
+  esac
+  setsid systemd-inhibit --what=sleep --mode=block --who=CachySaver --why='Screensaver active' "${cmd[@]}" 9>&- &
+  children+=("$!")
+  if [[ $output != default ]] && command -v niri >/dev/null && command -v jq >/dev/null; then
+    for _ in {1..30}; do
+      window_id=$(niri msg --json windows | jq -r --arg title "$title" '.[] | select(.title == $title and .app_id == "cachysaver") | .id' | head -1)
+      if [[ -n $window_id ]]; then niri msg action move-window-to-monitor --id "$window_id" "$output" >/dev/null 2>&1 || true; break; fi
+      sleep 0.1
+    done
+  fi
+done
+wait
+if [[ ${cfg[7]} == true ]] && command -v swaylock >/dev/null; then swaylock -f; fi

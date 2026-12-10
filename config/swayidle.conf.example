@@ -1,0 +1,4 @@
+# Add to ~/.config/swayidle/config, or launch this file with swayidle -C.
+# For niri autostart: spawn-at-startup "swayidle" "-C" "/home/YOU/.config/swayidle/cachysaver.conf"
+# Keep the timeout in sync with ~/.config/cachysaver/config.toml (default 180 seconds).
+timeout 180 'cachysaver' resume 'cachysaver --stop'

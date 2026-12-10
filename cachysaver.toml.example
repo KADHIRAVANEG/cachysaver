@@ -1,0 +1,8 @@
+idle_timeout = 180
+terminal = ""                  # kitty, foot, or alacritty; empty = autodetect
+included_effects = []         # empty = all effects
+excluded_effects = ["dev_worm"]
+frame_rate = 60
+ascii_art_path = ""           # empty = XDG_CONFIG_HOME/cachysaver/branding/screensaver.txt
+outputs = "primary"           # primary or all
+lock_after = false             # only if swaylock is installed; false by default

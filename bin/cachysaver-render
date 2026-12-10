@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bin_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)
+(( ${#cfg[@]} == 8 )) || { echo 'cachysaver: invalid config' >&2; exit 2; }
+art=${cfg[5]}
+[[ -s $art ]] || { printf 'cachysaver: ASCII art missing: %s\n' "$art" >&2; exit 2; }
+command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
+[[ -t 0 && -t 1 ]] || { echo 'cachysaver: an interactive terminal is required' >&2; exit 2; }
+old_stty=$(stty -g)
+child=''
+cleanup() {
+  if [[ -n $child ]]; then kill "$child" 2>/dev/null || true; wait "$child" 2>/dev/null || true; fi
+  stty "$old_stty" 2>/dev/null || true
+  printf '\033[?25h\033[0m\033[?1049l'
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM HUP
+stty -echo -icanon min 0 time 0
+printf '\033[?1049h\033[?25l\033[2J\033[H'
+args=(--input-file "$art" --random-effect --frame-rate "${cfg[4]}")
+if [[ -n ${cfg[2]} ]]; then
+  IFS=, read -r -a included <<< "${cfg[2]}"
+  IFS=, read -r -a excluded <<< "${cfg[3]}"
+  effects=()
+  for candidate in "${included[@]}"; do
+    blocked=false
+    for deny in "${excluded[@]}"; do [[ $candidate != "$deny" ]] || blocked=true; done
+    $blocked || effects+=("$candidate")
+  done
+  (( ${#effects[@]} )) || { echo 'cachysaver: all included effects were excluded' >&2; exit 2; }
+  args+=(--include-effects "${effects[@]}")
+elif [[ -n ${cfg[3]} ]]; then
+  IFS=, read -r -a effects <<< "${cfg[3]}"
+  args+=(--exclude-effects "${effects[@]}")
+fi
+while :; do
+  tte "${args[@]}" & child=$!
+  while kill -0 "$child" 2>/dev/null; do
+    if IFS= read -rsn1 -t 0.1 key </dev/tty && [[ -n $key ]]; then exit 0; fi
+  done
+  wait "$child" || exit $?
+  child=''
+  if IFS= read -rsn1 -t 0.1 key </dev/tty && [[ -n $key ]]; then exit 0; fi
+done

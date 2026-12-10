@@ -1,0 +1,6 @@
+// Add this window-rule to ~/.config/niri/config.kdl (or an included file).
+// Verify the app ID with: niri msg windows
+window-rule {
+    match app-id="^cachysaver$"
+    open-fullscreen true
+}

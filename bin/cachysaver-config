@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Read and validate CachySaver TOML; emit NUL-delimited settings."""
+import os
+import sys
+import tomllib
+from pathlib import Path
+
+DEFAULTS = {
+    "idle_timeout": 180, "terminal": "", "included_effects": [],
+    "excluded_effects": ["dev_worm"], "frame_rate": 60,
+    "ascii_art_path": "", "outputs": "primary", "lock_after": False,
+}
+
+
+def config_dir():
+    return Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "cachysaver"
+
+
+def load():
+    path = config_dir() / "config.toml"
+    data = dict(DEFAULTS)
+    if path.exists():
+        with path.open("rb") as source:
+            values = tomllib.load(source)
+        unknown = set(values) - set(DEFAULTS)
+        if unknown:
+            raise ValueError(f"unknown config keys: {', '.join(sorted(unknown))}")
+        data.update(values)
+    for key in ("idle_timeout", "frame_rate"):
+        if type(data[key]) is not int or data[key] < 1:
+            raise ValueError(f"{key} must be a positive integer")
+    if data["outputs"] not in ("primary", "all"):
+        raise ValueError("outputs must be 'primary' or 'all'")
+    if type(data["lock_after"]) is not bool:
+        raise ValueError("lock_after must be true or false")
+    for key in ("included_effects", "excluded_effects"):
+        if not isinstance(data[key], list) or not all(isinstance(x, str) and x.isidentifier() for x in data[key]):
+            raise ValueError(f"{key} must be an array of effect names")
+    if not isinstance(data["terminal"], str) or not isinstance(data["ascii_art_path"], str):
+        raise ValueError("terminal and ascii_art_path must be strings")
+    if not data["ascii_art_path"]:
+        user_art = config_dir() / "branding/screensaver.txt"
+        bundled_art = Path(__file__).resolve().parents[1] / "branding/screensaver.txt"
+        system_art = Path(__file__).resolve().parents[1] / "share/cachysaver/branding/screensaver.txt"
+        data["ascii_art_path"] = str(next((p for p in (user_art, bundled_art, system_art) if p.is_file()), user_art))
+    data["ascii_art_path"] = str(Path(data["ascii_art_path"]).expanduser())
+    return data
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] != "dump":
+        raise ValueError("usage: cachysaver-config dump")
+    data = load()
+    fields = ("idle_timeout", "terminal", "included_effects", "excluded_effects", "frame_rate", "ascii_art_path", "outputs", "lock_after")
+    values = [",".join(data[k]) if isinstance(data[k], list) else str(data[k]).lower() if isinstance(data[k], bool) else str(data[k]) for k in fields]
+    sys.stdout.buffer.write(("\0".join(values) + "\0").encode())
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
+        print(f"cachysaver: config error: {error}", file=sys.stderr)
+        sys.exit(2)
