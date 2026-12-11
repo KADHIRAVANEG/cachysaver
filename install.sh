@@ -36,13 +36,14 @@ section() {
     printf '\n%s\n' "$1"
   fi
 }
-mkdir -p "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$config_dir/branding" "$bin_home"
-for name in cachysaver cachysaver-banner cachysaver-brand cachysaver-config cachysaver-effects cachysaver-halo cachysaver-tide cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
+mkdir -p "$install_dir/bin" "$install_dir/branding" "$install_dir/fonts" "$install_dir/assets" "$config_dir/branding" "$bin_home"
+for name in cachysaver cachysaver-banner cachysaver-brand cachysaver-config cachysaver-motion cachysaver-effects cachysaver-halo cachysaver-tide cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
   install -m 755 "$source_dir/bin/$name" "$install_dir/bin/$name"
 done
 install -m 644 "$source_dir/branding/screensaver.txt" "$install_dir/branding/screensaver.txt"
 install -m 644 "$source_dir/branding/installer-logo.txt" "$install_dir/branding/installer-logo.txt"
 install -m 644 "$source_dir/fonts/delta.flf" "$install_dir/fonts/delta.flf"
+install -m 644 "$source_dir/assets/car-sprite.txt" "$install_dir/assets/car-sprite.txt"
 first_install=false
 if [[ ! -e $config_dir/config.toml ]]; then
   install -m 644 "$source_dir/cachysaver.toml.example" "$config_dir/config.toml"

@@ -18,8 +18,10 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     assert (home / ".local/bin/cachysaver").is_symlink()
     assert (home / "data/cachysaver/bin/cachysaver-halo").is_file()
     assert (home / "data/cachysaver/bin/cachysaver-tide").is_file()
+    assert (home / "data/cachysaver/bin/cachysaver-motion").is_file()
     assert (home / "data/cachysaver/bin/cachysaver-banner").is_file()
     assert (home / "data/cachysaver/branding/installer-logo.txt").is_file()
+    assert (home / "data/cachysaver/assets/car-sprite.txt").is_file()
     saver = home / ".local/bin/cachysaver"
     assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "enabled"
     subprocess.run([saver, "--disable"], env=env, check=True)
@@ -45,5 +47,6 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     subprocess.run([root / "uninstall.sh"], env=env, check=True, capture_output=True)
     assert "CACHYSAVER AUTOSTART" not in (home / "config/niri/config.kdl").read_text()
     assert not (home / ".local/bin/cachysaver").exists()
+    assert not (home / "data/cachysaver/assets/car-sprite.txt").exists()
     assert (home / "config/cachysaver/config.toml").exists()
 print("install, rebrand, preserve, uninstall: PASS")

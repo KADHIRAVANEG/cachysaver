@@ -38,12 +38,16 @@ fi
 while :; do
   mapfile -t deck < <(printf '%s\n' "${effects[@]}" | shuf)
   for effect in "${deck[@]}"; do
-    if [[ $effect == cachy_halo || $effect == cachy_tide ]]; then
-      if [[ $effect == cachy_halo ]]; then custom_renderer=$bin_dir/cachysaver-halo; else custom_renderer=$bin_dir/cachysaver-tide; fi
-      "$custom_renderer" --input-file "$art" --frame-rate "${cfg[4]}" & child=$!
-    else
-      tte --input-file "$art" --frame-rate "${cfg[4]}" --canvas-width 0 --canvas-height 0 --reuse-canvas --anchor-canvas c --anchor-text c --no-eol --no-restore-cursor "$effect" & child=$!
-    fi
+    case $effect in
+      cachy_halo)
+        "$bin_dir/cachysaver-halo" --input-file "$art" --frame-rate "${cfg[4]}" & child=$! ;;
+      cachy_tide)
+        "$bin_dir/cachysaver-tide" --input-file "$art" --frame-rate "${cfg[4]}" & child=$! ;;
+      cachy_radiance|cachy_signal|cachy_prism|cachy_mosaic|cachy_butterfly|cachy_aurora|cachy_drive)
+        "$bin_dir/cachysaver-motion" --effect "$effect" --input-file "$art" --frame-rate "${cfg[4]}" & child=$! ;;
+      *)
+        tte --input-file "$art" --frame-rate "${cfg[4]}" --canvas-width 0 --canvas-height 0 --reuse-canvas --anchor-canvas c --anchor-text c --no-eol --no-restore-cursor "$effect" & child=$! ;;
+    esac
     while kill -0 "$child" 2>/dev/null; do
       if IFS= read -rsn1 -t 0.1 key </dev/tty && [[ -n $key ]]; then exit 0; fi
     done
