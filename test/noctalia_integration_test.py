@@ -25,8 +25,14 @@ p = Path(os.environ['CACHYSAVER_TEST_STATE'])
 s = json.loads(p.read_text())
 a = sys.argv[1:]
 if a[:2] == ['msg', 'config-get']:
-    print(str(s.get(a[2], False)).lower())
+    if a[2] not in s:
+        print('error: path not found: ' + a[2], file=sys.stderr)
+        sys.exit(int(os.environ.get('CACHYSAVER_TEST_MISSING_GET_STATUS', '1')))
+    print(str(s[a[2]]).lower())
 elif a[:2] == ['msg', 'config-set']:
+    if a[2] == 'idle.behavior.lock-and-suspend.enabled' and a[2] not in s:
+        print('error: path not found: ' + a[2], file=sys.stderr)
+        sys.exit(1)
     value = a[3]
     s[a[2]] = value == 'true' if value in ('true', 'false') else value
     p.write_text(json.dumps(s))
@@ -55,4 +61,35 @@ else:
     assert state["idle.behavior.cachysaver.enabled"] is True
     assert state["idle.behavior.screen-off.enabled"] is False
     assert state["idle.behavior.lock-and-suspend.enabled"] is False
+    # Noctalia versions may report a missing suspend action with either exit
+    # status. In both cases Monitor off must be restored independently.
+    for missing_status in (1, 0):
+        (home / "config/cachysaver/noctalia-idle-backup").unlink()
+        state_path.write_text(json.dumps({"idle.behavior.screen-off.enabled": True}))
+        missing_env = {**env, "CACHYSAVER_TEST_MISSING_GET_STATUS": str(missing_status)}
+        subprocess.run([root / "bin/cachysaver-noctalia", "setup"], env=missing_env, check=True)
+        assert (home / "config/cachysaver/noctalia-idle-backup").read_text().splitlines() == ["true", "missing"]
+        state = json.loads(state_path.read_text())
+        assert state["idle.behavior.screen-off.enabled"] is False
+        assert "idle.behavior.lock-and-suspend.enabled" not in state
+        subprocess.run([root / "bin/cachysaver", "--disable"], env=missing_env, check=True)
+        state = json.loads(state_path.read_text())
+        assert state["idle.behavior.screen-off.enabled"] is True
+        assert "idle.behavior.lock-and-suspend.enabled" not in state
+        subprocess.run([root / "bin/cachysaver", "--enable"], env=missing_env, check=True)
+        state = json.loads(state_path.read_text())
+        assert state["idle.behavior.screen-off.enabled"] is False
+        assert state["idle.behavior.cachysaver.enabled"] is True
+        assert "idle.behavior.lock-and-suspend.enabled" not in state
+    # Older setup runs could leave an empty second backup line. The first
+    # saved value still has to restore Monitor off.
+    (home / "config/cachysaver/noctalia-idle-backup").write_text("true\n\n")
+    state_path.write_text(json.dumps({
+        "idle.behavior.screen-off.enabled": False,
+        "idle.behavior.cachysaver.enabled": True,
+    }))
+    subprocess.run([root / "bin/cachysaver", "--disable"], env=env, check=True)
+    state = json.loads(state_path.read_text())
+    assert state["idle.behavior.screen-off.enabled"] is True
+    assert "idle.behavior.lock-and-suspend.enabled" not in state
 print("Noctalia idle behavior transitions: PASS")

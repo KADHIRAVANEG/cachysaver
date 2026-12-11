@@ -9,12 +9,30 @@ get_bool() {
   [[ $value == true || $value == false ]] || { echo "cachysaver: invalid Noctalia value: $1=$value" >&2; exit 2; }
   printf '%s' "$value"
 }
+get_optional_bool() {
+  local value status=0
+  value=$(noctalia msg config-get "$1" 2>&1) || status=$?
+  case $value in
+    true|false) printf '%s' "$value" ;;
+    'error: path not found:'*|'error: '*"unknown setting"*) printf 'missing' ;;
+    *) echo "cachysaver: invalid Noctalia value: $1=$value (status $status)" >&2; return 2 ;;
+  esac
+}
+load_backup() {
+  local -a saved=()
+  mapfile -t saved < "$backup"
+  screen_off=${saved[0]:-}
+  suspend=${saved[1]:-missing}
+  [[ $screen_off == true || $screen_off == false ]] || { echo 'cachysaver: invalid Monitor off backup' >&2; return 2; }
+}
 set_bool() { noctalia msg config-set "$1" "$2" >/dev/null; }
 case ${1:-} in
   setup)
     mkdir -p "$config_dir"
     if [[ ! -e $backup ]]; then
-      printf '%s\n%s\n' "$(get_bool idle.behavior.screen-off.enabled)" "$(get_bool idle.behavior.lock-and-suspend.enabled)" > "$backup"
+      screen_off=$(get_bool idle.behavior.screen-off.enabled)
+      suspend=$(get_optional_bool idle.behavior.lock-and-suspend.enabled)
+      printf '%s\n%s\n' "$screen_off" "$suspend" > "$backup"
     fi
     timeout=$("$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/cachysaver-config" dump | tr '\0' '\n' | head -1)
     noctalia msg config-set idle.behavior.cachysaver.action '"command"' >/dev/null
@@ -25,18 +43,22 @@ case ${1:-} in
     ;;
   on)
     [[ -e $backup ]] || { echo 'cachysaver: run Noctalia setup first' >&2; exit 2; }
+    load_backup
+    case $suspend in true|false|missing) ;; *) echo 'cachysaver: invalid suspend backup' >&2; exit 2 ;; esac
     set_bool idle.behavior.screen-off.enabled false
-    set_bool idle.behavior.lock-and-suspend.enabled false
+    if [[ $suspend != missing ]]; then set_bool idle.behavior.lock-and-suspend.enabled false; fi
     set_bool idle.behavior.cachysaver.enabled true
     ;;
   off)
     [[ -e $backup ]] || exit 0
     set_bool idle.behavior.cachysaver.enabled false
-    { read -r screen_off; read -r suspend; } < "$backup"
-    [[ $screen_off == true || $screen_off == false ]] || exit 2
-    [[ $suspend == true || $suspend == false ]] || exit 2
+    load_backup
     set_bool idle.behavior.screen-off.enabled "$screen_off"
-    set_bool idle.behavior.lock-and-suspend.enabled "$suspend"
+    case $suspend in
+      true|false) set_bool idle.behavior.lock-and-suspend.enabled "$suspend" ;;
+      missing) ;;
+      *) echo 'cachysaver: invalid suspend backup' >&2; exit 2 ;;
+    esac
     ;;
   *) echo 'usage: cachysaver-noctalia {setup|on|off}' >&2; exit 2 ;;
 esac
