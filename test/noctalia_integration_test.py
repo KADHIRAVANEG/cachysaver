@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-noctalia-") as temp:
     state_path.write_text(json.dumps({
         "idle.behavior.screen-off.enabled": True,
         "idle.behavior.lock-and-suspend.enabled": True,
+        "widget.cachysaver.type": "cachyos/cachysaver:toggle",
     }))
     fake = home / "bin/noctalia"
     fake.write_text("""#!/usr/bin/env python3
@@ -49,6 +50,7 @@ else:
     assert state["idle.behavior.cachysaver.action"] == '"command"'
     assert state["idle.behavior.cachysaver.timeout"] == "180"
     assert state["idle.behavior.cachysaver.enabled"] is True
+    assert state["widget.cachysaver.type"] == '"kadhiravaneg/cachysaver:toggle"'
     assert state["idle.behavior.screen-off.enabled"] is False
     assert state["idle.behavior.lock-and-suspend.enabled"] is False
     subprocess.run([root / "bin/cachysaver", "--disable"], env=env, check=True)

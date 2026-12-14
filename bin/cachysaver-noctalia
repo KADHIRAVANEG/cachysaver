@@ -39,6 +39,10 @@ case ${1:-} in
     noctalia msg config-set idle.behavior.cachysaver.command '"cachysaver --idle"' >/dev/null
     noctalia msg config-set idle.behavior.cachysaver.resume_command '"cachysaver --stop"' >/dev/null
     noctalia msg config-set idle.behavior.cachysaver.timeout "$timeout" >/dev/null
+    widget_type=$(noctalia msg config-get widget.cachysaver.type 2>/dev/null || true)
+    if [[ $widget_type == 'cachyos/cachysaver:toggle' || $widget_type == "'cachyos/cachysaver:toggle'" || $widget_type == '"cachyos/cachysaver:toggle"' ]]; then
+      noctalia msg config-set widget.cachysaver.type '"kadhiravaneg/cachysaver:toggle"' >/dev/null
+    fi
     "$0" "$(if [[ -e $config_dir/disabled ]]; then echo off; else echo on; fi)"
     ;;
   on)
