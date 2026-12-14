@@ -32,6 +32,10 @@ onClick()
 assert(calls[#calls] == "--noctalia-ready")
 
 outputs["--noctalia-ready"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v2\n" }
+onClick()
+assert(calls[#calls] == "--noctalia-ready")
+
+outputs["--noctalia-ready"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v3\n" }
 update()
 assert(calls[#calls] == "--enabled")
 onClick()
@@ -41,4 +45,10 @@ outputs["--enabled"] = { exitCode = 0, stdout = "disabled\n" }
 update()
 onClick()
 assert(calls[#calls - 2] == "--enable")
+outputs["--enabled"] = { exitCode = 0, stdout = "unexpected\n" }
+local count = #calls
+onClick()
+assert(calls[#calls] == "--enabled" or calls[#calls] == "--noctalia-ready")
+assert(not table.concat(calls, ",", count + 1):find("%-%-disable"))
+assert(not table.concat(calls, ",", count + 1):find("%-%-enable,"))
 print("Noctalia widget guard: PASS")

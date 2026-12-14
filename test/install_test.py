@@ -23,13 +23,42 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     assert (home / "data/cachysaver/branding/installer-logo.txt").is_file()
     assert (home / "data/cachysaver/assets/car-sprite.txt").is_file()
     saver = home / ".local/bin/cachysaver"
-    assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "enabled"
+    assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "disabled"
     subprocess.run([saver, "--disable"], env=env, check=True)
     assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "disabled"
     subprocess.run([saver, "--idle"], env=env, check=True)
     assert subprocess.check_output([saver, "--status"], env=env, text=True).strip() == "stopped"
+    unrelated = subprocess.Popen(["sleep", "30"])
+    try:
+        (home / "runtime" / f"cachysaver-{os.getuid()}" / "launcher.pid").write_text(str(unrelated.pid))
+        subprocess.run([saver, "--stop"], env=env, check=True)
+        assert unrelated.poll() is None, "stop must not signal a process without CachySaver's lock"
+    finally:
+        unrelated.terminate()
+        unrelated.wait(timeout=3)
+    pid_path = home / "runtime" / f"cachysaver-{os.getuid()}" / "launcher.pid"
+    pid_path.unlink()
+    protected = home / "protected"
+    protected.write_text("keep")
+    pid_path.symlink_to(protected)
+    assert subprocess.run([saver, "--status"], env=env, capture_output=True).returncode == 2
+    assert protected.read_text() == "keep"
+    pid_path.unlink()
     subprocess.run([saver, "--enable"], env=env, check=True)
     assert subprocess.check_output([saver, "--enabled"], env=env, text=True).strip() == "enabled"
+    bad_runtime = home / "bad-runtime"
+    bad_runtime.mkdir()
+    victim = home / "victim"
+    victim.mkdir(mode=0o755)
+    (bad_runtime / f"cachysaver-{os.getuid()}").symlink_to(victim)
+    bad_env = {**env, "XDG_RUNTIME_DIR": str(bad_runtime)}
+    assert subprocess.run([saver, "--enabled"], env=bad_env, capture_output=True).returncode == 2
+    assert victim.stat().st_mode & 0o777 == 0o755
+    injection_marker = home / "injected"
+    payload = f"kitty; touch {injection_marker}"
+    assert subprocess.run([root / "bin/cachysaver-pick-terminal", payload],
+                          env=env, capture_output=True).returncode == 2
+    assert not injection_marker.exists()
     original_art = (home / "config/cachysaver/branding/screensaver.txt").read_text()
     assert original_art.strip()
     assert "▄" in original_art

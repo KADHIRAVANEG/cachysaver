@@ -48,6 +48,7 @@ first_install=false
 if [[ ! -e $config_dir/config.toml ]]; then
   install -m 644 "$source_dir/cachysaver.toml.example" "$config_dir/config.toml"
   first_install=true
+  touch -- "$config_dir/disabled"
 fi
 if [[ ! -e $config_dir/branding/screensaver.txt ]]; then install -m 644 "$source_dir/branding/screensaver.txt" "$config_dir/branding/screensaver.txt"; fi
 if [[ -e $bin_home/cachysaver && ! -L $bin_home/cachysaver ]]; then

@@ -23,11 +23,12 @@ set_bool() { noctalia msg config-set "$1" "$2" >/dev/null; }
 case ${1:-} in
   ready)
     [[ -e $integration ]] || exit 1
-    printf '%s\n' 'cachysaver-noctalia-safe-v2'
+    printf '%s\n' 'cachysaver-noctalia-safe-v3'
     ;;
   setup)
     mkdir -p "$config_dir"
     restore_legacy_backup
+    if [[ ! -e $integration ]]; then touch -- "$config_dir/disabled"; fi
     timeout=$("$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/cachysaver-config" dump | tr '\0' '\n' | head -1)
     noctalia msg config-set idle.behavior.cachysaver.action '"command"' >/dev/null
     noctalia msg config-set idle.behavior.cachysaver.command '"cachysaver --idle"' >/dev/null

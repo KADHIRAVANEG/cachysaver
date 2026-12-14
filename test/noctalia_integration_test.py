@@ -43,21 +43,32 @@ else:
     sys.exit(2)
 """)
     fake.chmod(0o755)
+    for name in ("tte", "kitty"):
+        stub = home / "bin" / name
+        stub.write_text("#!/bin/sh\nprintf '%s\\n' launched >> \"$CACHYSAVER_TEST_LAUNCHES\"\n")
+        stub.chmod(0o755)
+    launches = home / "launches"
     env = dict(os.environ, HOME=temp, XDG_CONFIG_HOME=str(home / "config"),
                XDG_RUNTIME_DIR=str(home / "runtime"), CACHYSAVER_TEST_STATE=str(state_path),
+               CACHYSAVER_TEST_LAUNCHES=str(launches),
                PATH=str(home / "bin") + os.pathsep + os.environ["PATH"])
     subprocess.run([root / "bin/cachysaver-noctalia", "setup"], env=env, check=True)
     ready = subprocess.run([root / "bin/cachysaver", "--noctalia-ready"], env=env, check=True, capture_output=True, text=True)
-    assert ready.stdout.strip() == "cachysaver-noctalia-safe-v2"
-    assert subprocess.run([root / "bin/cachysaver", "--noctalia-ready"], env=env, timeout=3, capture_output=True).returncode == 0
+    assert ready.stdout.strip() == "cachysaver-noctalia-safe-v3"
+    for _ in range(10):
+        assert subprocess.run([root / "bin/cachysaver", "--noctalia-ready"], env=env, timeout=3, capture_output=True).returncode == 0
+    assert not launches.exists(), "a readiness probe must never launch a terminal or renderer"
     state = json.loads(state_path.read_text())
     assert state["idle.behavior.cachysaver.action"] == '"command"'
     assert state["idle.behavior.cachysaver.timeout"] == "180"
-    assert state["idle.behavior.cachysaver.enabled"] is True
+    assert state["idle.behavior.cachysaver.enabled"] is False
+    assert (home / "config/cachysaver/disabled").exists()
     assert state["widget.cachysaver.type"] == '"kadhiravaneg/cachysaver:toggle"'
     assert state["idle.behavior.screen-off.enabled"] is True
     assert state["idle.behavior.lock-and-suspend.enabled"] is True
     assert state["idle.behavior.lock.enabled"] is False
+    subprocess.run([root / "bin/cachysaver", "--enable"], env=env, check=True)
+    assert json.loads(state_path.read_text())["idle.behavior.cachysaver.enabled"] is True
     subprocess.run([root / "bin/cachysaver", "--disable"], env=env, check=True)
     state = json.loads(state_path.read_text())
     assert state["idle.behavior.cachysaver.enabled"] is False

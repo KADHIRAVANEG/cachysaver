@@ -2,22 +2,40 @@
 set -euo pipefail
 bin_dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
 run_dir=${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/cachysaver-${UID}
-mkdir -p "$run_dir"
-chmod 700 "$run_dir"
+if [[ -L $run_dir ]]; then
+  echo 'cachysaver: runtime directory must not be a symlink' >&2
+  exit 2
+fi
+if [[ ! -e $run_dir ]] && ! mkdir -m 700 -- "$run_dir" 2>/dev/null; then
+  [[ -d $run_dir && ! -L $run_dir ]] || { echo 'cachysaver: cannot create runtime directory' >&2; exit 2; }
+fi
+if [[ ! -d $run_dir || $(stat -c %u -- "$run_dir") != "$UID" ]]; then
+  echo 'cachysaver: runtime directory has an unexpected owner or type' >&2
+  exit 2
+fi
+chmod 700 -- "$run_dir"
 pid_file=$run_dir/launcher.pid
+[[ ! -L $pid_file ]] || { echo 'cachysaver: PID file must not be a symlink' >&2; exit 2; }
+launcher_running() {
+  local pid
+  [[ -s $pid_file ]] || return 1
+  read -r pid < "$pid_file"
+  [[ $pid =~ ^[0-9]+$ ]] || return 1
+  [[ $(readlink -f -- "/proc/$pid/fd/9" 2>/dev/null || true) == "$run_dir/launcher.lock" ]] || return 1
+  kill -0 "$pid" 2>/dev/null || return 1
+  printf '%s\n' "$pid"
+}
 config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/cachysaver
 disabled_file=$config_dir/disabled
 preview=false
 preview_effect=''
+idle_mode=false
 case ${1:-} in
   --stop)
-    if [[ -s $pid_file ]]; then
-      read -r pid < "$pid_file"
-      if [[ $pid =~ ^[0-9]+$ ]]; then kill -TERM "$pid" 2>/dev/null || true; fi
-    fi
+    if pid=$(launcher_running); then kill -TERM "$pid" 2>/dev/null || true; fi
     exit 0 ;;
   --status)
-    if [[ -s $pid_file ]] && kill -0 "$(cat "$pid_file")" 2>/dev/null; then echo running; else echo stopped; fi
+    if launcher_running >/dev/null; then echo running; else echo stopped; fi
     exit 0 ;;
   --enabled)
     if [[ -e $disabled_file ]]; then echo disabled; else echo enabled; fi
@@ -35,6 +53,7 @@ case ${1:-} in
     if [[ -e $config_dir/noctalia-integration ]]; then "$bin_dir/cachysaver-noctalia" off; fi
     exit 0 ;;
   --idle)
+    idle_mode=true
     [[ ! -e $disabled_file ]] || exit 0 ;;
   --preview)
     preview=true ;;
@@ -57,6 +76,17 @@ if [[ -n $preview_effect ]] && ! "$bin_dir/cachysaver-effects" --list | grep -Fx
 fi
 exec 9>"$run_dir/launcher.lock"
 flock -n 9 || exit 0
+if $idle_mode && [[ -e $disabled_file ]]; then exit 0; fi
+if $idle_mode; then
+  last_idle_file=$run_dir/last-idle-launch
+  [[ ! -L $last_idle_file ]] || { echo 'cachysaver: idle timestamp must not be a symlink' >&2; exit 2; }
+  now=$(date +%s)
+  if [[ -s $last_idle_file ]]; then
+    read -r previous < "$last_idle_file"
+    if [[ $previous =~ ^[0-9]+$ ]] && (( now >= previous && now - previous < 60 )); then exit 0; fi
+  fi
+  printf '%s\n' "$now" > "$last_idle_file"
+fi
 printf '%s\n' "$$" > "$pid_file"
 children=()
 cleanup() {

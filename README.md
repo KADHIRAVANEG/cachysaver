@@ -37,7 +37,7 @@ From this checkout:
 ./install.sh --widget
 ```
 
-On a first interactive install, press Enter to keep the defaults or enter a display name, ASCII font, and terminal font. At the end, the installer asks whether to open a preview. Choose `y` to see the animations immediately, then press any key in the fullscreen screensaver window to close it. Use `--preview` to open it without the prompt, or `--no-preview` to skip the prompt in a scripted install. The installer copies the program into `~/.local/share/cachysaver`, creates `~/.local/bin/cachysaver`, and places editable settings in `~/.config/cachysaver`. It installs the Noctalia plugin, enables its native idle action, and removes an older CachySaver `swayidle` autostart block if one exists. It preserves your branding and configuration on later runs.
+On a first interactive install, press Enter to keep the defaults or enter a display name, ASCII font, and terminal font. At the end, the installer asks whether to open a preview. Choose `y` to see the animations immediately, then press any key in the fullscreen screensaver window to close it. Use `--preview` to open it without the prompt, or `--no-preview` to skip the prompt in a scripted install. The installer copies the program into `~/.local/share/cachysaver`, creates `~/.local/bin/cachysaver`, and places editable settings in `~/.config/cachysaver`. It installs the Noctalia plugin and its native idle action **off by default**; click the bar widget to enable automatic animations. It removes an older CachySaver `swayidle` autostart block if one exists and preserves your branding and configuration on later runs.
 
 The terminal installer shows a compact, colorful CACHYSAVER block logo when the terminal is wide enough. It falls back to a short title in narrow terminals and prints plain text in logs or when `NO_COLOR=1` is set.
 
@@ -60,7 +60,7 @@ Run `niri validate` and log out and back in after changing the niri config. The 
 ./install.sh --integrate
 ```
 
-This writes `~/.config/swayidle/cachysaver.conf` and adds a marked `swayidle` autostart block to niri. Add the same niri window rule above, then log out and back in. You can also wire the [example swayidle config](config/swayidle.conf.example) yourself. The `swayidle` route uses the persistent CachySaver toggle, but **Noctalia Caffeine behavior is only guaranteed with the native Noctalia integration**.
+This writes `~/.config/swayidle/cachysaver.conf` and adds a marked `swayidle` autostart block to niri. Add the same niri window rule above, then log out and back in. Automatic animations start off on first install; run `cachysaver --enable` when ready. You can also wire the [example swayidle config](config/swayidle.conf.example) yourself. The `swayidle` route uses the persistent CachySaver toggle, but **Noctalia Caffeine behavior is only guaranteed with the native Noctalia integration**.
 
 ## Use and customize
 
@@ -140,7 +140,9 @@ The script removes the user-installed program and plugin, disables the CachySave
 python test/install_test.py
 python test/banner_test.py
 python test/noctalia_integration_test.py
+python test/launcher_test.py
 python test/effects_test.py
+lua test/widget_guard_test.lua
 bash -n bin/cachysaver bin/cachysaver-noctalia install.sh uninstall.sh
 shellcheck bin/cachysaver bin/cachysaver-noctalia install.sh uninstall.sh
 ```
