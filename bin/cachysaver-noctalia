@@ -13,9 +13,9 @@ restore_legacy_backup() {
   [[ $suspend == true || $suspend == false || $suspend == missing || -z $suspend ]] || { echo 'cachysaver: invalid legacy suspend backup' >&2; return 2; }
   # Undo changes made by older CachySaver versions once. Later toggles touch
   # only CachySaver's own action, leaving these user settings alone.
-  set_bool idle.behavior.screen-off.enabled "$screen_off"
-  if [[ $suspend == true || $suspend == false ]]; then
-    set_bool idle.behavior.lock-and-suspend.enabled "$suspend"
+  if [[ $screen_off == true ]]; then set_bool idle.behavior.screen-off.enabled true; fi
+  if [[ $suspend == true ]]; then
+    set_bool idle.behavior.lock-and-suspend.enabled true
   fi
   rm -f -- "$backup"
 }

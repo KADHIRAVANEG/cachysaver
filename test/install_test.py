@@ -73,6 +73,15 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     assert 'font_family = "DejaVu Sans Mono"' in config
     subprocess.run([root / "install.sh"], env=env, check=True, capture_output=True)
     assert (home / "config/cachysaver/branding/screensaver.txt").read_text() == custom_art
+    marker = home / "config/cachysaver/noctalia-integration"
+    marker.touch()
+    fake = home / "noctalia"
+    fake.write_text("#!/bin/sh\nexit 1\n")
+    fake.chmod(0o755)
+    env["PATH"] = temp + os.pathsep + env["PATH"]
+    assert subprocess.run([root / "uninstall.sh"], env=env, capture_output=True).returncode != 0
+    assert saver.is_file() and marker.exists()
+    fake.write_text("#!/bin/sh\nexit 0\n")
     subprocess.run([root / "uninstall.sh"], env=env, check=True, capture_output=True)
     assert "CACHYSAVER AUTOSTART" not in (home / "config/niri/config.kdl").read_text()
     assert not (home / ".local/bin/cachysaver").exists()

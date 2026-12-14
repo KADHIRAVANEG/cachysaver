@@ -16,26 +16,26 @@ noctalia = {
 }
 assert(loadfile("noctalia/widget.luau"))()
 
-outputs["--noctalia-ready"] = { exitCode = 2, stdout = "" }
+outputs["--widget-capability"] = { exitCode = 2, stdout = "" }
 outputs["--enabled"] = { exitCode = 0, stdout = "enabled\n" }
 update()
 onClick()
-assert(#calls == 2 and calls[1] == "--noctalia-ready" and calls[2] == "--noctalia-ready")
+assert(#calls == 2 and calls[1] == "--widget-capability" and calls[2] == "--widget-capability")
 assert(tooltip:find("Update CachySaver", 1, true))
 
-outputs["--noctalia-ready"] = { exitCode = 1, stdout = "" }
+outputs["--widget-capability"] = { exitCode = 1, stdout = "" }
 onClick()
-assert(#calls == 3 and calls[3] == "--noctalia-ready")
+assert(#calls == 3 and calls[3] == "--widget-capability")
 
-outputs["--noctalia-ready"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v1\n" }
+outputs["--widget-capability"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v1\n" }
 onClick()
-assert(calls[#calls] == "--noctalia-ready")
+assert(calls[#calls] == "--widget-capability")
 
-outputs["--noctalia-ready"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v2\n" }
+outputs["--widget-capability"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v2\n" }
 onClick()
-assert(calls[#calls] == "--noctalia-ready")
+assert(calls[#calls] == "--widget-capability")
 
-outputs["--noctalia-ready"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v3\n" }
+outputs["--widget-capability"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v3\n" }
 update()
 assert(calls[#calls] == "--enabled")
 onClick()
@@ -48,7 +48,7 @@ assert(calls[#calls - 2] == "--enable")
 outputs["--enabled"] = { exitCode = 0, stdout = "unexpected\n" }
 local count = #calls
 onClick()
-assert(calls[#calls] == "--enabled" or calls[#calls] == "--noctalia-ready")
+assert(calls[#calls] == "--enabled" or calls[#calls] == "--widget-capability")
 assert(not table.concat(calls, ",", count + 1):find("%-%-disable"))
 assert(not table.concat(calls, ",", count + 1):find("%-%-enable,"))
 print("Noctalia widget guard: PASS")
