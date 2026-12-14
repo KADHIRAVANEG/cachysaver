@@ -17,9 +17,9 @@ The recommended integration uses **Noctalia v5's native idle action**. The bar w
 | --- | --- | --- |
 | On | Either | Caffeine keeps the display awake; CachySaver stays closed. |
 | Off | On | CachySaver starts after the configured timeout and shows animations. |
-| Off | Off | CachySaver stays closed; your previous Noctalia monitor-off and idle-suspend settings apply. |
+| Off | Off | CachySaver stays closed; Noctalia's other idle actions still apply. |
 
-While the toggle is on, the installer temporarily disables Noctalia's monitor-off and idle-suspend actions so the animations remain visible. Turning it off restores their previous **enabled** values. Noctalia's separate lock action is left alone. CachySaver is visual only; it does not secure the session or replace a lock screen. Noctalia's [native idle actions respect Caffeine](https://docs.noctalia.dev/noctalia/v5.6.0/services/idle/).
+The toggle changes only CachySaver's idle action. Noctalia's Monitor off, Lock, and Lock & Suspend actions keep their configured behavior, so an enabled Monitor off action may turn the display off while CachySaver is running. During upgrade from older CachySaver versions, setup restores the Monitor off and Lock & Suspend enabled values saved by the old integration once, then removes that backup. CachySaver is visual only; it does not secure the session or replace a lock screen. Noctalia's [native idle actions respect Caffeine](https://docs.noctalia.dev/noctalia/v5.6.0/services/idle/).
 
 ## Requirements
 
@@ -132,7 +132,7 @@ Build the local package with `makepkg -si`. Its `python-terminaltexteffects` dep
 ./uninstall.sh
 ```
 
-The script removes the user-installed program and plugin, disables the CachySaver Noctalia idle action, restores the monitor-off and idle-suspend enabled values recorded at setup, and removes the marked `swayidle` autostart block. It keeps your personal CachySaver config and branding. Remove the niri window rule manually if you added it.
+The script removes the user-installed program and plugin, disables the CachySaver Noctalia idle action, and removes the marked `swayidle` autostart block. It keeps your personal CachySaver config and branding. Remove the niri window rule manually if you added it.
 
 ## Verify
 

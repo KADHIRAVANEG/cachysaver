@@ -2,38 +2,28 @@
 set -euo pipefail
 config_dir=${XDG_CONFIG_HOME:-$HOME/.config}/cachysaver
 backup=$config_dir/noctalia-idle-backup
+integration=$config_dir/noctalia-integration
 command -v noctalia >/dev/null || { echo 'cachysaver: Noctalia is required for this integration' >&2; exit 127; }
-get_bool() {
-  local value
-  value=$(noctalia msg config-get "$1")
-  [[ $value == true || $value == false ]] || { echo "cachysaver: invalid Noctalia value: $1=$value" >&2; exit 2; }
-  printf '%s' "$value"
-}
-get_optional_bool() {
-  local value status=0
-  value=$(noctalia msg config-get "$1" 2>&1) || status=$?
-  case $value in
-    true|false) printf '%s' "$value" ;;
-    'error: path not found:'*|'error: '*"unknown setting"*) printf 'missing' ;;
-    *) echo "cachysaver: invalid Noctalia value: $1=$value (status $status)" >&2; return 2 ;;
-  esac
-}
-load_backup() {
+restore_legacy_backup() {
+  [[ -e $backup ]] || return 0
   local -a saved=()
   mapfile -t saved < "$backup"
-  screen_off=${saved[0]:-}
-  suspend=${saved[1]:-missing}
-  [[ $screen_off == true || $screen_off == false ]] || { echo 'cachysaver: invalid Monitor off backup' >&2; return 2; }
+  local screen_off=${saved[0]:-} suspend=${saved[1]:-missing}
+  [[ $screen_off == true || $screen_off == false ]] || { echo 'cachysaver: invalid legacy Monitor off backup' >&2; return 2; }
+  [[ $suspend == true || $suspend == false || $suspend == missing || -z $suspend ]] || { echo 'cachysaver: invalid legacy suspend backup' >&2; return 2; }
+  # Undo changes made by older CachySaver versions once. Later toggles touch
+  # only CachySaver's own action, leaving these user settings alone.
+  set_bool idle.behavior.screen-off.enabled "$screen_off"
+  if [[ $suspend == true || $suspend == false ]]; then
+    set_bool idle.behavior.lock-and-suspend.enabled "$suspend"
+  fi
+  rm -f -- "$backup"
 }
 set_bool() { noctalia msg config-set "$1" "$2" >/dev/null; }
 case ${1:-} in
   setup)
     mkdir -p "$config_dir"
-    if [[ ! -e $backup ]]; then
-      screen_off=$(get_bool idle.behavior.screen-off.enabled)
-      suspend=$(get_optional_bool idle.behavior.lock-and-suspend.enabled)
-      printf '%s\n%s\n' "$screen_off" "$suspend" > "$backup"
-    fi
+    restore_legacy_backup
     timeout=$("$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/cachysaver-config" dump | tr '\0' '\n' | head -1)
     noctalia msg config-set idle.behavior.cachysaver.action '"command"' >/dev/null
     noctalia msg config-set idle.behavior.cachysaver.command '"cachysaver --idle"' >/dev/null
@@ -43,26 +33,16 @@ case ${1:-} in
     if [[ $widget_type == 'cachyos/cachysaver:toggle' || $widget_type == "'cachyos/cachysaver:toggle'" || $widget_type == '"cachyos/cachysaver:toggle"' ]]; then
       noctalia msg config-set widget.cachysaver.type '"kadhiravaneg/cachysaver:toggle"' >/dev/null
     fi
+    touch -- "$integration"
     "$0" "$(if [[ -e $config_dir/disabled ]]; then echo off; else echo on; fi)"
     ;;
   on)
-    [[ -e $backup ]] || { echo 'cachysaver: run Noctalia setup first' >&2; exit 2; }
-    load_backup
-    case $suspend in true|false|missing) ;; *) echo 'cachysaver: invalid suspend backup' >&2; exit 2 ;; esac
-    set_bool idle.behavior.screen-off.enabled false
-    if [[ $suspend != missing ]]; then set_bool idle.behavior.lock-and-suspend.enabled false; fi
+    [[ -e $integration ]] || { echo 'cachysaver: run Noctalia setup first' >&2; exit 2; }
     set_bool idle.behavior.cachysaver.enabled true
     ;;
   off)
-    [[ -e $backup ]] || exit 0
+    [[ -e $integration ]] || exit 0
     set_bool idle.behavior.cachysaver.enabled false
-    load_backup
-    set_bool idle.behavior.screen-off.enabled "$screen_off"
-    case $suspend in
-      true|false) set_bool idle.behavior.lock-and-suspend.enabled "$suspend" ;;
-      missing) ;;
-      *) echo 'cachysaver: invalid suspend backup' >&2; exit 2 ;;
-    esac
     ;;
   *) echo 'usage: cachysaver-noctalia {setup|on|off}' >&2; exit 2 ;;
 esac

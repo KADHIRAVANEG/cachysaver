@@ -17,7 +17,7 @@ Install the [`cachysaver` executable](https://github.com/KADHIRAVANEG/cachysaver
 
 In Noctalia Settings, add `kadhiravaneg/cachysaver:toggle` to a bar. Click the monitor icon to enable or disable automatic CachySaver animations. Hover over it to read the current state. Clicking the icon does not start an immediate preview; run `cachysaver --preview` in a terminal for that.
 
-The screensaver starts after the idle timeout configured in CachySaver. Noctalia's Caffeine mode suppresses its native idle action. The lock action remains separate.
+The screensaver starts after the idle timeout configured in CachySaver. Noctalia's Caffeine mode suppresses its native idle action. The toggle leaves Noctalia's Monitor off, Lock, and Lock & Suspend actions unchanged.
 
 ## IPC
 
