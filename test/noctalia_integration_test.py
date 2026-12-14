@@ -48,7 +48,8 @@ else:
                PATH=str(home / "bin") + os.pathsep + os.environ["PATH"])
     subprocess.run([root / "bin/cachysaver-noctalia", "setup"], env=env, check=True)
     ready = subprocess.run([root / "bin/cachysaver", "--noctalia-ready"], env=env, check=True, capture_output=True, text=True)
-    assert ready.stdout.strip() == "cachysaver-noctalia-safe-v1"
+    assert ready.stdout.strip() == "cachysaver-noctalia-safe-v2"
+    assert subprocess.run([root / "bin/cachysaver", "--noctalia-ready"], env=env, timeout=3, capture_output=True).returncode == 0
     state = json.loads(state_path.read_text())
     assert state["idle.behavior.cachysaver.action"] == '"command"'
     assert state["idle.behavior.cachysaver.timeout"] == "180"

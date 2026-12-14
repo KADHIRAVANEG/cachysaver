@@ -28,6 +28,10 @@ onClick()
 assert(#calls == 3 and calls[3] == "--noctalia-ready")
 
 outputs["--noctalia-ready"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v1\n" }
+onClick()
+assert(calls[#calls] == "--noctalia-ready")
+
+outputs["--noctalia-ready"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v2\n" }
 update()
 assert(calls[#calls] == "--enabled")
 onClick()

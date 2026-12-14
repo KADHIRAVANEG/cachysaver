@@ -23,7 +23,7 @@ case ${1:-} in
     if [[ -e $disabled_file ]]; then echo disabled; else echo enabled; fi
     exit 0 ;;
   --noctalia-ready)
-    "$bin_dir/cachysaver-noctalia" ready ;;
+    exec "$bin_dir/cachysaver-noctalia" ready ;;
   --enable)
     if [[ -e $config_dir/noctalia-integration ]]; then "$bin_dir/cachysaver-noctalia" on; fi
     rm -f -- "$disabled_file"
