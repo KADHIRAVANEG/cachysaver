@@ -4,7 +4,8 @@
 - [ ] Choose `y` at the installer preview prompt; confirm the animation appears and any key closes it without locking the session.
 - [ ] Press a key and move the mouse in separate runs. Confirm each closes the terminal and `swayidle` runs `cachysaver --stop`.
 - [ ] With Noctalia Caffeine on, wait past the saver timeout and confirm CachySaver stays closed.
-- [ ] With Caffeine off and CachySaver enabled, confirm the saver appears and monitor-off/suspend actions remain disabled until the widget is turned off.
+- [ ] With Caffeine off and CachySaver enabled, confirm the saver appears and the widget does not change Monitor off, Lock, or Lock & Suspend settings.
+- [ ] With an older CachySaver executable, confirm the widget shows an update message and refuses to toggle.
 - [ ] Set a custom `ascii_art_path`; confirm the rendered art changes.
 - [ ] Exclude an effect and confirm it is never chosen across repeated runs.
 - [ ] Run `cachysaver --list-effects` with default settings and confirm 38 effects (37 TTE plus Cachy Halo); watch one full shuffled cycle and confirm no effect repeats before the cycle ends.

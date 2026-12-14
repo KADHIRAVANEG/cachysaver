@@ -21,6 +21,10 @@ restore_legacy_backup() {
 }
 set_bool() { noctalia msg config-set "$1" "$2" >/dev/null; }
 case ${1:-} in
+  ready)
+    [[ -e $integration ]] || exit 1
+    printf '%s\n' 'cachysaver-noctalia-safe-v1'
+    ;;
   setup)
     mkdir -p "$config_dir"
     restore_legacy_backup
@@ -44,5 +48,5 @@ case ${1:-} in
     [[ -e $integration ]] || exit 0
     set_bool idle.behavior.cachysaver.enabled false
     ;;
-  *) echo 'usage: cachysaver-noctalia {setup|on|off}' >&2; exit 2 ;;
+  *) echo 'usage: cachysaver-noctalia {ready|setup|on|off}' >&2; exit 2 ;;
 esac

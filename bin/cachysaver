@@ -22,6 +22,8 @@ case ${1:-} in
   --enabled)
     if [[ -e $disabled_file ]]; then echo disabled; else echo enabled; fi
     exit 0 ;;
+  --noctalia-ready)
+    "$bin_dir/cachysaver-noctalia" ready ;;
   --enable)
     if [[ -e $config_dir/noctalia-integration ]]; then "$bin_dir/cachysaver-noctalia" on; fi
     rm -f -- "$disabled_file"
@@ -43,7 +45,7 @@ case ${1:-} in
   --list-effects)
     exec "$bin_dir/cachysaver-effects" --list ;;
   '') ;;
-  *) echo 'usage: cachysaver [--preview|--preview-effect EFFECT|--idle|--enable|--disable|--enabled|--stop|--status|--list-effects]' >&2; exit 2 ;;
+  *) echo 'usage: cachysaver [--preview|--preview-effect EFFECT|--idle|--enable|--disable|--enabled|--noctalia-ready|--stop|--status|--list-effects]' >&2; exit 2 ;;
 esac
 command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
 mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)

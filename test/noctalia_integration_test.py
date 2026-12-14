@@ -47,6 +47,8 @@ else:
                XDG_RUNTIME_DIR=str(home / "runtime"), CACHYSAVER_TEST_STATE=str(state_path),
                PATH=str(home / "bin") + os.pathsep + os.environ["PATH"])
     subprocess.run([root / "bin/cachysaver-noctalia", "setup"], env=env, check=True)
+    ready = subprocess.run([root / "bin/cachysaver", "--noctalia-ready"], env=env, check=True, capture_output=True, text=True)
+    assert ready.stdout.strip() == "cachysaver-noctalia-safe-v1"
     state = json.loads(state_path.read_text())
     assert state["idle.behavior.cachysaver.action"] == '"command"'
     assert state["idle.behavior.cachysaver.timeout"] == "180"
@@ -114,4 +116,6 @@ else:
     state = json.loads(state_path.read_text())
     assert state["idle.behavior.screen-off.enabled"] is True
     assert state["idle.behavior.lock-and-suspend.enabled"] is True
+    (home / "config/cachysaver/noctalia-integration").unlink()
+    assert subprocess.run([root / "bin/cachysaver", "--noctalia-ready"], env=env, capture_output=True).returncode != 0
 print("Noctalia idle behavior transitions: PASS")
