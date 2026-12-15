@@ -1,6 +1,6 @@
 # Maintainer: CachySaver contributors
 pkgname=cachysaver
-pkgver=0.12.7
+pkgver=0.12.8
 pkgrel=1
 pkgdesc='Omarchy-inspired terminal screensaver for CachyOS and niri'
 arch=('any')
