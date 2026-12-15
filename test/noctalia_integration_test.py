@@ -54,7 +54,7 @@ else:
                PATH=str(home / "bin") + os.pathsep + os.environ["PATH"])
     subprocess.run([root / "bin/cachysaver-noctalia", "setup"], env=env, check=True)
     ready = subprocess.run([root / "bin/cachysaver", "--widget-capability"], env=env, check=True, capture_output=True, text=True)
-    assert ready.stdout.strip() == "cachysaver-noctalia-safe-v3"
+    assert ready.stdout.strip() == "cachysaver-noctalia-safe-v4"
     for _ in range(10):
         assert subprocess.run([root / "bin/cachysaver", "--widget-capability"], env=env, timeout=3, capture_output=True).returncode == 0
     assert not launches.exists(), "a readiness probe must never launch a terminal or renderer"

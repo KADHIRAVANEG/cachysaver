@@ -36,7 +36,7 @@ outputs["--widget-capability"] = { exitCode = 0, stdout = "cachysaver-noctalia-s
 onClick()
 assert(calls[#calls] == "--widget-capability")
 
-outputs["--widget-capability"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v3\n" }
+outputs["--widget-capability"] = { exitCode = 0, stdout = "cachysaver-noctalia-safe-v4\n" }
 update()
 assert(calls[#calls] == "--enabled")
 onClick()

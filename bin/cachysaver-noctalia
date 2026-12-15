@@ -23,7 +23,7 @@ set_bool() { noctalia msg config-set "$1" "$2" >/dev/null; }
 case ${1:-} in
   ready)
     [[ -e $integration ]] || exit 1
-    printf '%s\n' 'cachysaver-noctalia-safe-v3'
+    printf '%s\n' 'cachysaver-noctalia-safe-v4'
     ;;
   setup)
     mkdir -p "$config_dir"
