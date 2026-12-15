@@ -7,6 +7,7 @@ barWidget = {
   setTooltip = function(value) tooltip = value end,
 }
 noctalia = {
+  getConfig = function() return nil end,
   setUpdateInterval = function() end,
   runAsync = function(command, callback)
     local arg = command[2]

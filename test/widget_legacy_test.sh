@@ -14,7 +14,7 @@ done
 export PATH="$temp/bin:$temp/stubs:$PATH"
 lua - <<'LUA'
 barWidget = {setGlyph=function() end,setText=function() end,setGlyphColor=function() end,setTooltip=function() end}
-noctalia = {setUpdateInterval=function() end,runAsync=function(cmd,cb)
+noctalia = {getConfig=function() return nil end,setUpdateInterval=function() end,runAsync=function(cmd,cb)
   assert(cmd[1]=="cachysaver" and cmd[2]=="--widget-capability")
   local p=assert(io.popen("cachysaver --widget-capability 2>/dev/null"))
   local out=p:read("*a")

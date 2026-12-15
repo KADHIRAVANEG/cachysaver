@@ -2,6 +2,7 @@
 local enabled = true
 local ready = false
 local busy = false
+local configuredTimeout = nil
 
 local function paint()
   barWidget.setGlyph(ready and enabled and "device-desktop-filled" or "device-desktop")
@@ -27,6 +28,8 @@ end
 
 function update()
   noctalia.setUpdateInterval(2000)
+  local seconds = noctalia.getConfig("idle_timeout")
+  if seconds ~= configuredTimeout then onConfigChanged() end
   refresh()
 end
 
@@ -63,6 +66,7 @@ end
 function onConfigChanged()
   local seconds = noctalia.getConfig("idle_timeout")
   if type(seconds) ~= "number" or seconds < 1 or seconds > 86400 or seconds % 1 ~= 0 then return end
+  configuredTimeout = seconds
   noctalia.runAsync({ "cachysaver", "--widget-capability" }, function(check)
     if check.exitCode ~= 0 or not (check.stdout or ""):match("^cachysaver%-noctalia%-safe%-v3%s*$") then return end
     noctalia.runAsync({ "cachysaver", "--timeout", tostring(seconds) }, function(_) refresh() end)
