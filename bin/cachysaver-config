@@ -70,6 +70,9 @@ def main():
         content = re.sub(r"^idle_timeout\s*=.*$", line, content, flags=re.MULTILINE) if re.search(r"^idle_timeout\s*=", content, re.MULTILINE) else content + "\n" + line + "\n"
         if (directory / "noctalia-integration").exists():
             subprocess.run(["noctalia", "msg", "config-set", "idle.behavior.cachysaver.timeout", str(seconds)], check=True)
+            widget = subprocess.run(["noctalia", "msg", "config-get", "widget.cachysaver.type"], capture_output=True, text=True)
+            if widget.returncode == 0 and widget.stdout.strip().strip("\"'") == "kadhiravaneg/cachysaver:toggle":
+                subprocess.run(["noctalia", "msg", "config-set", "widget.cachysaver.idle_timeout", str(seconds)], check=True)
         with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as target:
             target.write(content)
             temporary = target.name
