@@ -26,6 +26,43 @@ while (( $# )); do
     *) echo 'usage: ./install.sh [--integrate] [--widget] [--preview|--no-preview] [--rebrand] [--name NAME] [--font FIGLET_FONT] [--terminal-font FAMILY]' >&2; exit 2 ;;
   esac
 done
+# Keep package installation explicit and run the per-user installer unprivileged.
+if (( EUID == 0 )); then
+  echo 'Run ./install.sh as your normal user. It requests sudo for system packages.' >&2
+  exit 2
+fi
+confirm_install() {
+  local answer
+  [[ -t 0 ]] || { echo "Missing dependencies: $*. Run the installer interactively to approve installation." >&2; return 1; }
+  read -r -p "Install missing dependencies ($*)? [y/N] " answer
+  [[ ${answer,,} == y || ${answer,,} == yes ]]
+}
+install_packages() {
+  command -v pacman >/dev/null || { echo "Install these packages with your distribution's package manager: $*" >&2; exit 2; }
+  confirm_install "$*" || { echo 'Dependency installation declined.' >&2; exit 2; }
+  command -v sudo >/dev/null || { echo 'Install sudo first, then rerun this installer.' >&2; exit 2; }
+  sudo pacman -S --needed "$@"
+}
+packages=()
+for pair in python:python flock:util-linux jq:jq niri:niri; do
+  command -v "${pair%%:*}" >/dev/null || packages+=("${pair#*:}")
+done
+if ! command -v kitty >/dev/null && ! command -v foot >/dev/null && ! command -v alacritty >/dev/null; then packages+=(kitty); fi
+if $integrate && ! $install_widget && ! command -v swayidle >/dev/null; then packages+=(swayidle); fi
+if ! command -v figlet >/dev/null && ! command -v pyfiglet >/dev/null; then packages+=(figlet); fi
+if ! command -v tte >/dev/null && ! command -v uv >/dev/null; then packages+=(uv); fi
+if (( ${#packages[@]} )); then install_packages "${packages[@]}"; fi
+python -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11 or newer is required"'
+if ! command -v tte >/dev/null; then
+  confirm_install 'TerminalTextEffects using uv (user installation)' || exit 2
+  uv tool install terminaltexteffects
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v tte >/dev/null || { echo 'tte is still unavailable. Add the uv tool bin directory to PATH.' >&2; exit 2; }
+fi
+if $install_widget && ! command -v noctalia >/dev/null; then
+  echo 'Install and start Noctalia v5 with plugin API 24 before using --widget. See https://docs.noctalia.dev/' >&2
+  exit 2
+fi
 "$source_dir/bin/cachysaver-banner"
 color_output=false
 if [[ -t 1 && ${TERM:-dumb} != dumb && -z ${NO_COLOR:-} ]]; then color_output=true; fi
@@ -55,7 +92,6 @@ if [[ -e $bin_home/cachysaver && ! -L $bin_home/cachysaver ]]; then
   echo "cachysaver: $bin_home/cachysaver exists and is not a symlink" >&2; exit 2
 fi
 ln -sfn "$install_dir/bin/cachysaver" "$bin_home/cachysaver"
-if ! command -v tte >/dev/null; then echo 'Install TTE: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)'; fi
 if $first_install || $rebrand; then
   section 'YOUR WORDMARK'
   mapfile -d '' -t cfg < <("$install_dir/bin/cachysaver-config" dump)
@@ -116,7 +152,7 @@ if ! $integrate && ! $install_widget && [[ -t 0 ]]; then
 fi
 if $integrate && ! $install_widget; then
   section 'NIRI IDLE INTEGRATION'
-  command -v swayidle >/dev/null || { echo 'cachysaver: swayidle missing; integration skipped' >&2; exit 2; }
+  if ! command -v swayidle >/dev/null; then install_packages swayidle; fi
   timeout=$("$install_dir/bin/cachysaver-config" dump | tr '\0' '\n' | head -1)
   mkdir -p "$config_home/swayidle" "$config_home/niri"
   printf "timeout %s 'cachysaver --idle' resume 'cachysaver --stop'\n" "$timeout" > "$config_home/swayidle/cachysaver.conf"

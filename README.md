@@ -23,11 +23,25 @@ The toggle changes only CachySaver's idle action. Noctalia's Monitor off, Lock, 
 
 ## Requirements
 
-- CachyOS or another Arch-based system running **niri** and **Noctalia v5** for the recommended integration. A niri-only `swayidle` route is also available.
-- Bash, Python 3.11+, `flock` (from `util-linux`), and one supported terminal: Kitty, Foot, or Alacritty. `jq` is needed for niri output placement.
-- TerminalTextEffects (`tte`): `paru -S python-terminaltexteffects` or `uv tool install terminaltexteffects`.
-- FIGlet for wordmark generation: `sudo pacman -S figlet` or `uv tool install pyfiglet`. The Arch package lists `figlet` as a dependency.
-- The default terminal font is `FantasqueSansM Nerd Font Mono`. Install it or choose an installed family at the installer prompt. `font_family` and `font_size` remain editable in the config.
+CachyOS or another Arch-based system with niri is the supported desktop setup.
+
+| Requirement | Purpose |
+| --- | --- |
+| Bash, GNU coreutils, util-linux | Installer, process handling, and `flock` |
+| Python 3.11 or newer | Configuration and custom animations |
+| TerminalTextEffects (`tte`) | Terminal animation effects |
+| Kitty, Foot, or Alacritty | At least one terminal is required |
+| niri and jq | Fullscreen window placement on the supported desktop |
+| FIGlet or pyfiglet | Generate a custom display name |
+| Noctalia v5 with plugin API 24 | Required for `--widget`, installed and running |
+| swayidle | Required for `--integrate` without Noctalia |
+| swaylock | Optional, used only when `lock_after = true` |
+
+The default terminal font is `FantasqueSansM Nerd Font Mono`. Install that font or choose an installed family during branding. Terminals may substitute another font when it is missing.
+
+Run the installer as your normal user. It checks dependencies before copying files. On Arch systems it asks before installing missing system packages with `sudo pacman -S --needed`. If no supported terminal is available, it installs Kitty. Missing TerminalTextEffects is installed for your user with `uv tool install terminaltexteffects`, after approval. Noctalia must be installed and started separately using its [installation documentation](https://docs.noctalia.dev/).
+
+Unattended installation requires dependencies to be available already. Without an interactive terminal, missing dependencies cause installation to stop with a message. Declining installation also stops the installer. On other distributions, install the listed dependencies with your package manager first.
 
 ## Install with Noctalia (recommended)
 
