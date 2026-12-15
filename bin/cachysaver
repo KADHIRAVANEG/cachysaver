@@ -31,6 +31,9 @@ preview=false
 preview_effect=''
 idle_mode=false
 case ${1:-} in
+  --timeout)
+    shift
+    exec "$bin_dir/cachysaver-config" timeout "$@" ;;
   --stop)
     if pid=$(launcher_running); then kill -TERM "$pid" 2>/dev/null || true; fi
     exit 0 ;;

@@ -167,6 +167,11 @@ if $integrate && ! $install_widget; then
   fi
   echo 'swayidle autostart added; log out and back in to activate.'
 fi
+if [[ -t 0 ]]; then
+  current_timeout=$("$install_dir/bin/cachysaver-config" timeout)
+  read -r -p "Animation idle timeout in seconds [$current_timeout]: " answer
+  if [[ -n $answer ]]; then "$bin_home/cachysaver" --timeout "$answer"; fi
+fi
 section 'READY'
 echo "CachySaver installed. Add the niri window rule from $source_dir/config/niri-window-rule.kdl.example to $config_home/niri/config.kdl."
 if [[ $preview_choice == ask && -t 0 ]]; then

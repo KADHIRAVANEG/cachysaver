@@ -169,3 +169,17 @@ The Noctalia store [thumbnail](noctalia/thumbnail.webp) was exported with Noctal
 ## License
 
 CachySaver code is licensed under [MIT](LICENSE). The bundled FIGlet font is credited separately in [fonts/README.md](fonts/README.md).
+
+
+### Change the idle delay
+
+In Noctalia, open the CachySaver widget settings and change **Animation idle timeout (seconds)**. This setting controls the shared CachySaver delay on this computer.
+
+From a terminal, query or set the delay:
+
+```bash
+cachysaver --timeout
+cachysaver --timeout 300
+```
+
+Values from 1 to 86400 seconds are accepted. Noctalia receives the new delay immediately. For the swayidle integration, restart the CachySaver swayidle process after changing the delay.
