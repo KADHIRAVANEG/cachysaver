@@ -35,4 +35,10 @@ if [[ -f $niri_config ]] && grep -q 'BEGIN CACHYSAVER AUTOSTART' "$niri_config";
   cat "$tmp" > "$niri_config"
   unlink "$tmp"
 fi
+if [[ -f $niri_config ]] && grep -q '^// BEGIN CACHYSAVER FULLSCREEN$' "$niri_config"; then
+  tmp=$(mktemp)
+  awk '/^\/\/ BEGIN CACHYSAVER FULLSCREEN$/{skip=1; next} /^\/\/ END CACHYSAVER FULLSCREEN$/{skip=0; next} !skip{print}' "$niri_config" > "$tmp"
+  cat "$tmp" > "$niri_config"
+  unlink "$tmp"
+fi
 echo "CachySaver removed. Your personal $config_home/cachysaver settings and branding remain."

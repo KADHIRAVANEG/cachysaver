@@ -167,13 +167,37 @@ if $integrate && ! $install_widget; then
   fi
   echo 'swayidle autostart added; log out and back in to activate.'
 fi
+section 'NIRI FULLSCREEN'
+niri_config=$config_home/niri/config.kdl
+mkdir -p -- "$(dirname -- "$niri_config")"
+if ! grep -q '^// BEGIN CACHYSAVER FULLSCREEN$' "$niri_config" 2>/dev/null; then
+  candidate=$(mktemp "$(dirname -- "$niri_config")/.cachysaver-config.XXXXXX")
+  if [[ -f $niri_config ]]; then cat -- "$niri_config" > "$candidate"; fi
+  cat >> "$candidate" <<'KDL'
+
+// BEGIN CACHYSAVER FULLSCREEN
+window-rule {
+    match app-id="^cachysaver$"
+    open-fullscreen true
+}
+// END CACHYSAVER FULLSCREEN
+KDL
+  if ! niri validate -c "$candidate"; then
+    unlink "$candidate"
+    echo 'Could not validate the fullscreen rule. Your niri config was preserved.' >&2
+    exit 2
+  fi
+  if [[ -f $niri_config ]]; then cp -p -- "$niri_config" "$niri_config.cachysaver-backup"; fi
+  cat -- "$candidate" > "$niri_config"
+  unlink "$candidate"
+fi
 if [[ -t 0 ]]; then
   current_timeout=$("$install_dir/bin/cachysaver-config" timeout)
   read -r -p "Animation idle timeout in seconds [$current_timeout]: " answer
   if [[ -n $answer ]]; then "$bin_home/cachysaver" --timeout "$answer"; fi
 fi
 section 'READY'
-echo "CachySaver installed. Add the niri window rule from $source_dir/config/niri-window-rule.kdl.example to $config_home/niri/config.kdl."
+echo "CachySaver installed. The niri fullscreen rule is configured."
 if [[ $preview_choice == ask && -t 0 ]]; then
   read -r -p 'Preview CachySaver now? [y/N] ' answer
   if [[ ${answer,,} == y || ${answer,,} == yes ]]; then preview_choice=yes; fi

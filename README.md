@@ -57,16 +57,7 @@ The terminal installer shows a compact, colorful CACHYSAVER block logo when the 
 
 Add **`kadhiravaneg/cachysaver:toggle`** to your Noctalia bar. Click the icon to enable or disable automatic animations; hover to read its state. If CachySaver previously ran under `swayidle`, stop that already-running process once or log out and back in. If your `cachysaver` bar widget still uses the older `cachyos/cachysaver:toggle` ID, rerun `./install.sh --widget --no-preview` to migrate it automatically.
 
-For a fullscreen terminal in niri, add the rule from [config/niri-window-rule.kdl.example](config/niri-window-rule.kdl.example) to `~/.config/niri/config.kdl`:
-
-```kdl
-window-rule {
-    match app-id="^cachysaver$"
-    open-fullscreen true
-}
-```
-
-Run `niri validate` and log out and back in after changing the niri config. The installer does not add this window rule automatically.
+The installer automatically adds a marked fullscreen rule to `~/.config/niri/config.kdl`. It validates the candidate config before writing and saves the previous file as `config.kdl.cachysaver-backup`. Reinstalling adds no duplicate managed rule. Niri reloads its configuration automatically, so new CachySaver windows open fullscreen.
 
 ## Install with swayidle (niri without Noctalia)
 
@@ -74,7 +65,7 @@ Run `niri validate` and log out and back in after changing the niri config. The 
 ./install.sh --integrate
 ```
 
-This writes `~/.config/swayidle/cachysaver.conf` and adds a marked `swayidle` autostart block to niri. Add the same niri window rule above, then log out and back in. Automatic animations start off on first install; run `cachysaver --enable` when ready. You can also wire the [example swayidle config](config/swayidle.conf.example) yourself. The `swayidle` route uses the persistent CachySaver toggle, but **Noctalia Caffeine behavior is only guaranteed with the native Noctalia integration**.
+This writes `~/.config/swayidle/cachysaver.conf` and adds a marked `swayidle` autostart block to niri. The fullscreen rule is installed automatically. Log out and back in to activate the swayidle autostart. Automatic animations start off on first install; run `cachysaver --enable` when ready. You can also wire the [example swayidle config](config/swayidle.conf.example) yourself. The `swayidle` route uses the persistent CachySaver toggle, but **Noctalia Caffeine behavior is only guaranteed with the native Noctalia integration**.
 
 ## Use and customize
 

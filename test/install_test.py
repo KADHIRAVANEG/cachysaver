@@ -14,6 +14,9 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
         subprocess.run([root / "install.sh", "--integrate"], env=env, check=True, capture_output=True)
     niri = (home / "config/niri/config.kdl").read_text()
     assert niri.count("BEGIN CACHYSAVER AUTOSTART") == 1
+    assert niri.count("BEGIN CACHYSAVER FULLSCREEN") == 1
+    assert 'match app-id="^cachysaver$"' in niri
+    assert "open-fullscreen true" in niri
     assert "timeout 180 'cachysaver --idle'" in (home / "config/swayidle/cachysaver.conf").read_text()
     assert (home / ".local/bin/cachysaver").is_symlink()
     assert (home / "data/cachysaver/bin/cachysaver-halo").is_file()
@@ -83,6 +86,7 @@ with tempfile.TemporaryDirectory(prefix="cachysaver-test-") as temp:
     assert saver.is_file() and marker.exists()
     fake.write_text("#!/bin/sh\nexit 0\n")
     subprocess.run([root / "uninstall.sh"], env=env, check=True, capture_output=True)
+    assert "CACHYSAVER FULLSCREEN" not in (home / "config/niri/config.kdl").read_text()
     assert "CACHYSAVER AUTOSTART" not in (home / "config/niri/config.kdl").read_text()
     assert not (home / ".local/bin/cachysaver").exists()
     assert not (home / "data/cachysaver/assets/car-sprite.txt").exists()
