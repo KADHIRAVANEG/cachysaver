@@ -1,8 +1,6 @@
-# CachySaver
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/cachysaver-logo-dark.svg">
-  <img src="assets/cachysaver-logo.svg" alt="CACHYSAVER colorful block wordmark">
+  <img src="assets/cachysaver-logo.svg" alt="CachySaver" width="640">
 </picture>
 
 CachySaver is an animated terminal screensaver for **CachyOS with niri**. It rotates through [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects) effects and its own **Cachy Halo** animation, drawing a customizable ASCII wordmark. It is inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and is an independent community project.
@@ -154,7 +152,7 @@ shellcheck bin/cachysaver bin/cachysaver-noctalia install.sh uninstall.sh
 
 The integration test uses a fake Noctalia CLI and does not change your desktop. Desktop checks are in [test/manual-checklist.md](test/manual-checklist.md).
 
-The transparent GitHub wordmark has [light](assets/cachysaver-logo.svg) and [dark](assets/cachysaver-logo-dark.svg) variants, generated from the bundled Delta font. Run `python tools/generate_logo.py` to rebuild them and the compact installer logo after changing that font.
+The transparent GitHub logo has [light](assets/cachysaver-logo.svg) and [dark](assets/cachysaver-logo-dark.svg) variants, generated with DejaVu Sans Bold and a terminal-cell symbol. Install DejaVu fonts, then run `uv run --with fonttools python tools/generate_logo.py` to rebuild them and the compact installer logo after changing that font.
 The Noctalia store [thumbnail](noctalia/thumbnail.webp) was exported with Noctalia's thumbnail generator using a [real CachySaver terminal capture](assets/noctalia-terminal-preview.png) from niri.
 
 ## License
@@ -174,3 +172,5 @@ cachysaver --timeout 300
 ```
 
 Values from 1 to 86400 seconds are accepted. Noctalia receives the new delay immediately. For the swayidle integration, restart the CachySaver swayidle process after changing the delay.
+
+The outlined README wordmark uses DejaVu Sans Bold, covered by [its font license](assets/wordmark-font-LICENSE.txt).

@@ -10,33 +10,45 @@ X, Y = 18, 17
 BLOCKS = {"█": (0, CELL_H), "▀": (0, CELL_H // 2), "▄": (CELL_H // 2, CELL_H // 2)}
 
 
-def write_logo(path: Path, colors: tuple[str, str, str]) -> None:
-    start, middle, end = colors
+def write_logo(path: Path, ink: str, accent: str) -> None:
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.svgPathPen import SVGPathPen
+
+    font = TTFont("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf")
+    glyphs = font.getGlyphSet()
+    cmap = font.getBestCmap()
+    cursor = 0
+    letters = []
+    for character in "CachySaver":
+        name = cmap[ord(character)]
+        pen = SVGPathPen(glyphs)
+        glyphs[name].draw(pen)
+        letters.append(f'<path transform="translate({cursor} 0)" d="{pen.getCommands()}"/>')
+        cursor += font["hmtx"][name][0]
+    scale = 0.048
+    width = round(152 + cursor * scale + 32)
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="1012" height="142" viewBox="0 0 1012 142" role="img" aria-labelledby="title desc">',
-        '  <title id="title">CachySaver</title>',
-        '  <desc id="desc">CACHYSAVER in colorful geometric block letters on a transparent background.</desc>',
-        '  <defs>',
-        '    <linearGradient id="wordmark" gradientUnits="userSpaceOnUse" x1="18" y1="0" x2="994" y2="0">',
-        f'      <stop offset="0%" stop-color="{start}"/>',
-        f'      <stop offset="52%" stop-color="{middle}"/>',
-        f'      <stop offset="100%" stop-color="{end}"/>',
-        '    </linearGradient>',
-        '  </defs>',
-        '  <g fill="url(#wordmark)">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="160" viewBox="0 0 {width} 160" role="img" aria-labelledby="title desc">',
+        '<title id="title">CachySaver</title>',
+        '<desc id="desc">A teal C built from terminal cells beside the CachySaver wordmark.</desc>',
+        f'<g fill="{accent}">',
     ]
-    for row, line in enumerate(ART):
-        for column, char in enumerate(line):
-            if char == " ":
-                continue
-            top, height = BLOCKS[char]
-            parts.append(f'    <rect x="{X + column * CELL_W}" y="{Y + row * CELL_H + top}" width="{CELL_W}" height="{height}"/>')
-    parts += ['  </g>', '</svg>']
+    # Five rows make a C; detached leading cells suggest characters in motion.
+    for row, columns in enumerate(((1, 2, 3), (0,), (0,), (0,), (1, 2, 3))):
+        for column in columns:
+            parts.append(f'<rect x="{28 + column * 18}" y="{34 + row * 18}" width="18" height="18"/>')
+    parts += [
+        '<rect x="100" y="34" width="12" height="18"/>',
+        '<rect x="100" y="106" width="12" height="18"/>',
+        '</g>',
+        f'<g fill="{ink}" transform="translate(144 111) scale({scale} -{scale})">',
+        *letters, '</g>', '</svg>',
+    ]
     path.write_text("\n".join(parts) + "\n")
 
 
-write_logo(ROOT / "assets/cachysaver-logo.svg", ("#087D91", "#315AB5", "#793FA9"))
-write_logo(ROOT / "assets/cachysaver-logo-dark.svg", ("#54E0C8", "#64A4FF", "#C987FF"))
+write_logo(ROOT / "assets/cachysaver-logo.svg", "#202C31", "#087F78")
+write_logo(ROOT / "assets/cachysaver-logo-dark.svg", "#E6EEF0", "#59C9BA")
 
 # Pair adjacent block columns into Unicode quadrant glyphs for an 80-column terminal.
 quadrants = " ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█"
