@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/cachysaver-logo-dark.svg">
-  <img src="assets/cachysaver-logo.svg" alt="CachySaver" width="640">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/cachysaver-brand-dark.png">
+  <img src="assets/cachysaver-brand-light.png" alt="CachySaver" width="640">
 </picture>
 
 CachySaver is an animated terminal screensaver for **CachyOS with niri**. It rotates through [TerminalTextEffects](https://github.com/ChrisBuilds/terminaltexteffects) effects and its own **Cachy Halo** animation, drawing a customizable ASCII wordmark. It is inspired by [Omarchy's screensaver](https://omarchy.org/screensaver/) and is an independent community project.
