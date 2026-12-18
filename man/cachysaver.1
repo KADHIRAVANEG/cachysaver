@@ -1,0 +1,111 @@
+.TH CACHYSAVER 1 "December 2026" "CachySaver" "User Commands"
+.SH NAME
+cachysaver \- animated terminal screensaver for niri
+.SH SYNOPSIS
+.B cachysaver
+.RI [ OPTION ]
+.SH DESCRIPTION
+CachySaver draws a customizable ASCII wordmark using TerminalTextEffects and
+custom animations. Its Noctalia widget toggles automatic idle animations.
+The default wordmark is CACHYOS.
+.PP
+The installer configures a fullscreen niri window rule.
+New installations start with automatic animations disabled.
+.SH OPTIONS
+.TP
+.B --preview
+Open a preview. Closing it does not request the optional lock.
+.TP
+.BI "--preview-effect " EFFECT
+Preview one configured effect.
+.TP
+.B --list-effects
+List available effects in the configured rotation.
+.TP
+.B --idle
+Launch automatically unless animations are disabled.
+Automatic launches have a retry delay to limit repeated failures.
+.TP
+.B --enable
+Enable automatic animations.
+.TP
+.B --disable
+Disable automatic animations and stop the running screensaver.
+.TP
+.B --enabled
+Print enabled or disabled.
+.TP
+.B --stop
+Stop the current screensaver.
+.TP
+.B --status
+Print running or stopped.
+.TP
+.BI "--timeout " "[SECONDS]"
+Read the saved idle delay, or set it to an integer from 1 to 86400 seconds.
+Changes update the Noctalia idle action when that integration is configured.
+For swayidle, restart the CachySaver swayidle process after changing the delay.
+.TP
+.B --update
+Download the latest stable GitHub release and rerun the user installer.
+Requires Git, internet access, and a user installation.
+Run as your normal user.
+The installer preserves existing configuration and branding.
+Package installations should be updated with their package manager.
+.TP
+.B --help
+Display usage information.
+.SH CONFIGURATION
+Edit
+.IR ~/.config/cachysaver/config.toml .
+Supported keys include idle_timeout, terminal, included_effects, excluded_effects,
+frame_rate, ascii_art_path, outputs, lock_after, font_family, font_size,
+display_name and logo_font.
+.PP
+Noctalia widget settings expose the idle timeout in seconds.
+Opening the widget reads the saved delay.
+The toggle controls CachySaver's own idle action.
+Lock, Monitor off, and Lock & Suspend remain independently configured.
+CachySaver is visual and does not secure the session.
+.SH FILES
+.TP
+.I ~/.config/cachysaver/config.toml
+User configuration.
+.TP
+.I ~/.config/cachysaver/branding/screensaver.txt
+Custom ASCII wordmark.
+.TP
+.I ~/.local/share/cachysaver
+User installation.
+.TP
+.I ~/.config/swayidle/cachysaver.conf
+Optional swayidle integration.
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Overrides the user configuration directory.
+.TP
+.B XDG_DATA_HOME
+Overrides the user data directory.
+.TP
+.B XDG_RUNTIME_DIR
+Directory for launcher state and locking.
+.SH EXAMPLES
+Enable automatic animations:
+.PP
+.nf
+    cachysaver --enable
+.fi
+.PP
+Set a five-minute idle delay:
+.PP
+.nf
+    cachysaver --timeout 300
+.fi
+.SH EXIT STATUS
+Zero indicates success. Nonzero indicates an error.
+.SH SEE ALSO
+.BR niri (1),
+.BR swayidle (1)
+.PP
+https://github.com/KADHIRAVANEG/cachysaver

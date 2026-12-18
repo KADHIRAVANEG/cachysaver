@@ -12,6 +12,7 @@ sha256sums=()
 
 package() {
   local root="$startdir"
+  install -Dm644 "$root/man/cachysaver.1" "$pkgdir/usr/share/man/man1/cachysaver.1"
   for name in cachysaver cachysaver-update cachysaver-banner cachysaver-brand cachysaver-config cachysaver-motion cachysaver-effects cachysaver-halo cachysaver-tide cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
     install -Dm755 "$root/bin/$name" "$pkgdir/usr/bin/$name"
   done

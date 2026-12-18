@@ -31,6 +31,10 @@ preview=false
 preview_effect=''
 idle_mode=false
 case ${1:-} in
+  --help|-h)
+    echo "usage: cachysaver [--preview|--preview-effect EFFECT|--idle|--enable|--disable|--enabled|--stop|--status|--list-effects|--timeout [SECONDS]|--update]"
+    echo "See man cachysaver for details."
+    exit 0 ;;
   --update)
     [[ $# == 1 ]] || { echo "usage: cachysaver --update" >&2; exit 2; }
     exec "$bin_dir/cachysaver-update" ;;

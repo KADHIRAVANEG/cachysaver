@@ -186,3 +186,5 @@ cachysaver --update
 The updater requires Git and internet access. It downloads the latest stable GitHub release into a temporary checkout and reruns its installer with your existing Noctalia or swayidle integration. Your branding, saved delay, and animation toggle are preserved. Run it as your normal user. Package-managed installations should be updated through the package manager.
 
 The installer runs without interactive prompts during an update. If dependencies are missing, run the release installer interactively to approve their installation.
+
+The installer includes the manual. Run `man cachysaver` or `cachysaver --help` for command details.

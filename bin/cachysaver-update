@@ -3,6 +3,8 @@
 import json
 import os
 import re
+import shutil
+import urllib.error
 import subprocess
 import sys
 import tempfile
@@ -20,9 +22,16 @@ def main():
     expected = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "cachysaver"
     if installed != expected.resolve():
         raise ValueError("Self-update supports user installations. Update this checkout or use your package manager.")
+    if shutil.which("git") is None:
+        raise ValueError("Git is required. Install it with sudo pacman -S --needed git, then retry.")
     request = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json", "User-Agent": "CachySaver-updater"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        release = json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            release = json.load(response)
+    except urllib.error.HTTPError as error:
+        raise ValueError(f"GitHub release lookup failed (HTTP {error.code}). Check connectivity or API rate limits and retry.") from error
+    except urllib.error.URLError as error:
+        raise ValueError(f"Cannot reach GitHub: {error.reason}. Check internet access and certificate configuration.") from error
     tag = release.get("tag_name", "")
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or release.get("draft") or release.get("prerelease"):
         raise ValueError("GitHub returned an invalid stable release.")

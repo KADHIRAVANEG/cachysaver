@@ -81,6 +81,8 @@ install -m 644 "$source_dir/branding/screensaver.txt" "$install_dir/branding/scr
 install -m 644 "$source_dir/branding/installer-logo.txt" "$install_dir/branding/installer-logo.txt"
 install -m 644 "$source_dir/fonts/delta.flf" "$install_dir/fonts/delta.flf"
 install -m 644 "$source_dir/assets/car-sprite.txt" "$install_dir/assets/car-sprite.txt"
+mkdir -p "$data_home/man/man1"
+install -m 644 "$source_dir/man/cachysaver.1" "$data_home/man/man1/cachysaver.1"
 first_install=false
 if [[ ! -e $config_dir/config.toml ]]; then
   install -m 644 "$source_dir/cachysaver.toml.example" "$config_dir/config.toml"
