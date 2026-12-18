@@ -12,7 +12,7 @@ sha256sums=()
 
 package() {
   local root="$startdir"
-  for name in cachysaver cachysaver-banner cachysaver-brand cachysaver-config cachysaver-motion cachysaver-effects cachysaver-halo cachysaver-tide cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
+  for name in cachysaver cachysaver-update cachysaver-banner cachysaver-brand cachysaver-config cachysaver-motion cachysaver-effects cachysaver-halo cachysaver-tide cachysaver-noctalia cachysaver-pick-terminal cachysaver-render; do
     install -Dm755 "$root/bin/$name" "$pkgdir/usr/bin/$name"
   done
   install -Dm644 "$root/branding/screensaver.txt" "$pkgdir/usr/share/cachysaver/branding/screensaver.txt"

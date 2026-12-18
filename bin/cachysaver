@@ -31,6 +31,9 @@ preview=false
 preview_effect=''
 idle_mode=false
 case ${1:-} in
+  --update)
+    [[ $# == 1 ]] || { echo "usage: cachysaver --update" >&2; exit 2; }
+    exec "$bin_dir/cachysaver-update" ;;
   --timeout)
     shift
     exec "$bin_dir/cachysaver-config" timeout "$@" ;;
@@ -67,7 +70,7 @@ case ${1:-} in
   --list-effects)
     exec "$bin_dir/cachysaver-effects" --list ;;
   '') ;;
-  *) echo 'usage: cachysaver [--preview|--preview-effect EFFECT|--idle|--enable|--disable|--enabled|--widget-capability|--stop|--status|--list-effects]' >&2; exit 2 ;;
+  *) echo 'usage: cachysaver [--update|--timeout [SECONDS]|--preview|--preview-effect EFFECT|--idle|--enable|--disable|--enabled|--widget-capability|--stop|--status|--list-effects]' >&2; exit 2 ;;
 esac
 command -v tte >/dev/null || { echo 'cachysaver: install TTE with: paru -S python-terminaltexteffects (or uv tool install terminaltexteffects)' >&2; exit 127; }
 mapfile -d '' -t cfg < <("$bin_dir/cachysaver-config" dump)

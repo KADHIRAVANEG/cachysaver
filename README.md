@@ -174,3 +174,15 @@ cachysaver --timeout 300
 Values from 1 to 86400 seconds are accepted. Noctalia receives the new delay immediately. For the swayidle integration, restart the CachySaver swayidle process after changing the delay.
 
 The outlined README wordmark uses DejaVu Sans Bold, covered by [its font license](assets/wordmark-font-LICENSE.txt).
+
+## Update
+
+For a user installation, run:
+
+```bash
+cachysaver --update
+```
+
+The updater requires Git and internet access. It downloads the latest stable GitHub release into a temporary checkout and reruns its installer with your existing Noctalia or swayidle integration. Your branding, saved delay, and animation toggle are preserved. Run it as your normal user. Package-managed installations should be updated through the package manager.
+
+The installer runs without interactive prompts during an update. If dependencies are missing, run the release installer interactively to approve their installation.

@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Install the latest published release into the existing user installation."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import urllib.request
+from pathlib import Path
+
+REPOSITORY = "https://github.com/KADHIRAVANEG/cachysaver.git"
+API = "https://api.github.com/repos/KADHIRAVANEG/cachysaver/releases/latest"
+
+
+def main():
+    if os.geteuid() == 0:
+        raise ValueError("Run cachysaver --update as your normal user.")
+    installed = Path(__file__).resolve().parents[1]
+    expected = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "cachysaver"
+    if installed != expected.resolve():
+        raise ValueError("Self-update supports user installations. Update this checkout or use your package manager.")
+    request = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json", "User-Agent": "CachySaver-updater"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        release = json.load(response)
+    tag = release.get("tag_name", "")
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or release.get("draft") or release.get("prerelease"):
+        raise ValueError("GitHub returned an invalid stable release.")
+    config = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "cachysaver"
+    arguments = ["--no-preview"]
+    if (config / "noctalia-integration").exists():
+        arguments.append("--widget")
+    elif (config.parent / "swayidle/cachysaver.conf").exists():
+        arguments.append("--integrate")
+    # Reuse the installer in a private checkout, keeping the installed app
+    # untouched until the download completes successfully.
+    with tempfile.TemporaryDirectory(prefix="cachysaver-update-") as directory:
+        checkout = Path(directory) / "release"
+        print(f"Downloading CachySaver {tag}…", flush=True)
+        subprocess.run(["git", "clone", "--depth", "1", "--branch", tag, "--", REPOSITORY, str(checkout)], check=True)
+        subprocess.run(["bash", str(checkout / "install.sh"), *arguments], stdin=subprocess.DEVNULL, check=True)
+    print(f"CachySaver updated to {tag}.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"cachysaver: update failed: {error}", file=sys.stderr)
+        sys.exit(1)
