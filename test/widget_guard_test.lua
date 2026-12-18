@@ -81,3 +81,16 @@ update()
 onConfigChanged()
 assert(saved == 240 and writes == 1)
 print("Widget startup preserves 300 seconds and applies an explicit edit: PASS")
+for _, invalid in ipairs({0, -1, 86401, 2.5, "300"}) do
+  field = invalid
+  update()
+  onConfigChanged()
+end
+assert(saved == 240 and writes == 1)
+for _, boundary in ipairs({1, 86400}) do
+  field = boundary
+  update()
+  assert(saved == boundary)
+end
+assert(writes == 3)
+print("Widget timeout rejects invalid values and accepts both boundaries: PASS")
