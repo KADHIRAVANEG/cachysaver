@@ -30,3 +30,9 @@ src/
 *.swp
 *.swo
 .DS_Store
+
+# Downloaded packaging sources
+packaging/aur/*.tar.gz
+packaging/aur/*.tgz
+
+/cachysaver-*.tar.gz

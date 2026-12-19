@@ -188,3 +188,8 @@ The updater requires Git and internet access. It downloads the latest stable Git
 The installer runs without interactive prompts during an update. If dependencies are missing, run the release installer interactively to approve their installation.
 
 The installer includes the manual. Run `man cachysaver` or `cachysaver --help` for command details.
+
+
+## AUR package preparation
+
+A release-based PKGBUILD, per-user setup helper, submission metadata and a clean Arch lifecycle test are available in [packaging/aur](packaging/aur/README.md). The package targets niri on Arch Linux and derivatives. See the [test report](packaging/aur/TESTING.md) for coverage and remaining publication checks.
