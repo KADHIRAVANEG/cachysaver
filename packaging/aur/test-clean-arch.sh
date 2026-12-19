@@ -5,6 +5,7 @@ set -euo pipefail
 [[ -f /.dockerenv && $EUID == 0 ]] || { echo 'Run this only inside the disposable Arch test container.' >&2; exit 2; }
 # Official Arch container images exclude man pages by default.
 sed -i '/^NoExtract/d' /etc/pacman.conf
+export PATH=/usr/bin
 pacman -Syu --noconfirm --needed base-devel python python-build python-installer python-wheel python-setuptools python-poetry-core python-hatchling git figlet niri jq kitty namcap man-db
 useradd -m builder
 echo 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/cachysaver-builder
@@ -14,13 +15,13 @@ cp /work/tte-PKGBUILD /home/builder/tte/PKGBUILD
 chown -R builder:builder /home/builder
 runuser -u builder -- bash -euo pipefail -c 'cd ~/tte && makepkg --noconfirm -s'
 pacman -U --noconfirm /home/builder/tte/*.pkg.tar.zst
-runuser -u builder -- bash -euo pipefail -c 'cd ~/package && sed -i "s/^pkgrel=2$/pkgrel=1/" PKGBUILD && makepkg --noconfirm -s'
-pacman -U --noconfirm /home/builder/package/cachysaver-0.12.11-1-any.pkg.tar.zst
+runuser -u builder -- bash -euo pipefail -c 'cd ~/package && sed -i "s/^pkgrel=3$/pkgrel=2/" PKGBUILD && makepkg --noconfirm -s'
+pacman -U --noconfirm /home/builder/package/cachysaver-0.12.11-2-any.pkg.tar.zst
 runuser -u builder -- cachysaver-setup
 runuser -u builder -- cachysaver --timeout 300
-runuser -u builder -- bash -euo pipefail -c 'sed -i "s/display_name = \"CACHYOS\"/display_name = \"KADHIR\"/" ~/.config/cachysaver/config.toml; cachysaver-brand KADHIR delta > ~/.config/cachysaver/branding/screensaver.txt; cp ~/.config/cachysaver/config.toml ~/config-before; cp ~/.config/cachysaver/branding/screensaver.txt ~/art-before'
-runuser -u builder -- bash -euo pipefail -c 'cd ~/package && sed -i "s/^pkgrel=1$/pkgrel=2/" PKGBUILD && makepkg --noconfirm -f'
-pacman -U --noconfirm /home/builder/package/cachysaver-0.12.11-2-any.pkg.tar.zst
+runuser -u builder -- bash -euo pipefail -c 'sed -i "s/display_name = \"CACHYOS\"/display_name = \"KADHIR\"/" ~/.config/cachysaver/config.toml; cachysaver-brand KADHIR standard > ~/.config/cachysaver/branding/screensaver.txt; cp ~/.config/cachysaver/config.toml ~/config-before; cp ~/.config/cachysaver/branding/screensaver.txt ~/art-before'
+runuser -u builder -- bash -euo pipefail -c 'cd ~/package && sed -i "s/^pkgrel=2$/pkgrel=3/" PKGBUILD && makepkg --noconfirm -f'
+pacman -U --noconfirm /home/builder/package/cachysaver-0.12.11-3-any.pkg.tar.zst
 runuser -u builder -- cachysaver-setup
 runuser -u builder -- bash -euo pipefail -c '
   test "$(cachysaver --timeout)" = 300
@@ -36,10 +37,10 @@ runuser -u builder -- bash -euo pipefail -c '
   if cachysaver --update >~/update-output 2>&1; then exit 1; fi
   grep -q "package manager" ~/update-output
 '
-namcap /home/builder/package/cachysaver-0.12.11-2-any.pkg.tar.zst || true
+bash /work/namcap-audit.sh /home/builder/package/cachysaver-0.12.11-3-any.pkg.tar.zst
 pacman -Qql cachysaver | sed '/\/$/d' > /tmp/cachysaver-package-files
 pacman -R --noconfirm cachysaver
 while IFS= read -r file; do test ! -e "$file"; done < /tmp/cachysaver-package-files
 runuser -u builder -- bash -euo pipefail -c 'cmp ~/config-before ~/.config/cachysaver/config.toml; cmp ~/art-before ~/.config/cachysaver/branding/screensaver.txt'
-cp /home/builder/package/cachysaver-0.12.11-2-any.pkg.tar.zst /work/
+cp /home/builder/package/cachysaver-0.12.11-3-any.pkg.tar.zst /work/
 echo 'CLEAN ARCH install, upgrade, per-user setup, manual, effects discovery, package-manager update guard and removal: PASS'

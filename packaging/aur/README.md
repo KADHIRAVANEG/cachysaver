@@ -11,7 +11,7 @@ makepkg --verifysource
 makepkg -si
 ```
 
-The PKGBUILD downloads the v0.12.11 source archive and verifies its SHA-256 checksum. It adds the adjacent per-user setup helper. The package installs no services, modifies no desktop configuration during pacman installation, and downloads no code from package hooks.
+The PKGBUILD downloads the v0.12.11 source archive and verifies its SHA-256 checksum. AUR builds generate their banners with FIGlet Standard and use `logo_font = "standard"`. The package contains MIT app code and BSD-3-Clause FIGlet-generated assets with the FIGlet notice. It adds the adjacent per-user setup helper. The package installs no services, modifies no desktop configuration during pacman installation, and downloads no code from package hooks.
 
 ## User setup
 
@@ -28,7 +28,7 @@ The helper creates configuration only when absent, installs a validated niri ful
 For a custom wordmark:
 
 ```sh
-cachysaver-brand KADHIR delta > ~/.config/cachysaver/branding/screensaver.txt
+cachysaver-brand KADHIR standard > ~/.config/cachysaver/branding/screensaver.txt
 ```
 
 Use Kitty, Foot, or Alacritty. A terminal is optional in package metadata because any one of those providers can satisfy the runtime requirement. Install niri and jq for the supported desktop and output placement.
@@ -49,10 +49,10 @@ The test installs real Arch packages and builds the actual AUR TerminalTextEffec
 docker run --rm -v "$PWD:/work" archlinux:base-devel bash /work/test-clean-arch.sh
 ```
 
-The test exercises installation, a package-release upgrade from 0.12.11-1 to 0.12.11-2, repeated per-user setup, 300-second delay preservation, custom ASCII preservation, effect discovery, the manual, system updater rejection and pacman removal.
+The test exercises installation, a package-release upgrade from 0.12.11-2 to 0.12.11-3, repeated per-user setup, 300-second delay preservation, custom ASCII preservation, effect discovery, the manual, system updater rejection and pacman removal.
 
 A container validates packaging and command behavior. Fullscreen placement, Noctalia GUI behavior, keyboard dismissal and GPU rendering require a niri desktop session.
 
 ## Before submission
 
-The AUR submission consists of `PKGBUILD`, `.SRCINFO` and `cachysaver-setup`. Do not upload downloaded archives, test logs or binary packages. Set the maintainer contact before publication. Confirm redistribution terms for the bundled Delta FIGlet font before publishing.
+The AUR submission consists of `PKGBUILD`, `.SRCINFO` and `cachysaver-setup`. Do not upload downloaded archives, test logs or binary packages. The maintainer contact matches the repository Git identity. The Delta font is excluded from the AUR binary package because the inspected source headers provide attribution without explicit redistribution terms. See [the font review](FONT-LICENSE.md). The source archive remains the existing upstream release, while the PKGBUILD installs Standard-font assets.
