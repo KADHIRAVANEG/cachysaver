@@ -49,7 +49,7 @@ With Noctalia installed and running, install the package and configure it as you
 
 ```bash
 paru -S cachysaver
-cachysaver-setup --widget
+cachysaver --setup --widget
 ```
 
 You can use `yay -S cachysaver` instead. Install Kitty, Foot, or Alacritty if you do not already have a supported terminal. The AUR helper resolves the TerminalTextEffects dependency. Add `kadhiravaneg/cachysaver:toggle` to your Noctalia bar, choose your delay, then enable automatic animations when ready:
@@ -59,7 +59,7 @@ cachysaver --timeout 300
 cachysaver --enable
 ```
 
-The AUR build uses FIGlet **Standard** for its default wordmark. Delta is excluded because its redistribution permission has not been confirmed. For fullscreen preview setup without Noctalia, run `cachysaver-setup` and configure your idle manager separately.
+The AUR build uses FIGlet **Standard** for its default wordmark. Delta is excluded because its redistribution permission has not been confirmed. For fullscreen preview setup without Noctalia, run `cachysaver --setup` and configure your idle manager separately.
 
 Update with your AUR helper, for example `paru -Syu`, and remove the package with `sudo pacman -R cachysaver` after running `cachysaver --disable`. Per-user settings remain after removal. The package's updater directs you to your package manager.
 

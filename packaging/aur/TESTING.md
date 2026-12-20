@@ -5,8 +5,8 @@ Tested on 19 December 2026 in a disposable container originating from the offici
 ## Passed
 
 - Source archive and setup-helper SHA-256 checks.
-- Non-root makepkg builds for CachySaver 0.12.11-2 and 0.12.11-3.
-- Pacman installation and upgrade from package release 2 to release 3.
+- Non-root makepkg builds for CachySaver 0.12.11-3 and 0.12.11-4.
+- Pacman installation and upgrade from package release 3 to release 4.
 - Per-user setup with real niri configuration validation.
 - Repeated setup adds one managed fullscreen rule.
 - Custom KADHIR name and ASCII wordmark preserved across upgrade.
@@ -18,7 +18,7 @@ Tested on 19 December 2026 in a disposable container originating from the offici
 
 The first run found an incorrect setup-helper path, which was fixed before the passing run. A subsequent test correction enabled strict nested-shell error handling and removed the official container's man-page exclusion. The final passing run started with CachySaver removed and an empty user config. It reused build dependencies from the earlier clean container.
 
-The upgrade test covers a package-release change (0.12.11-2 to 0.12.11-3), not an upstream application-version change.
+The upgrade test covers a package-release change (0.12.11-3 to 0.12.11-4), not an upstream application-version change.
 
 ## Limitations and diagnostics
 
@@ -33,3 +33,5 @@ The container has no desktop session. Noctalia GUI behavior, fullscreen window a
 The Delta font investigation and AUR exclusion policy are recorded in FONT-LICENSE.md. The maintainer contact matches the repository Git identity.
 
 See `test-results/clean-arch.txt` for the final lifecycle log. The host desktop was not modified by these container tests.
+
+Package release 4 exposes setup through `cachysaver --setup [--widget]`. The helper is installed under /usr/lib/cachysaver/setup. The final lifecycle test exercised the new command for initial and repeated setup.

@@ -18,10 +18,10 @@ The PKGBUILD downloads the v0.12.11 source archive and verifies its SHA-256 chec
 Run as the desktop user:
 
 ```sh
-cachysaver-setup --widget
+cachysaver --setup --widget
 ```
 
-Noctalia must already be installed and running. For fullscreen preview setup without Noctalia, run `cachysaver-setup`. Configure your own idle manager for automatic launch in that case.
+Noctalia must already be installed and running. For fullscreen preview setup without Noctalia, run `cachysaver --setup`. Configure your own idle manager for automatic launch in that case.
 
 The helper creates configuration only when absent, installs a validated niri fullscreen rule with a backup, and leaves animations disabled on first setup. Use `cachysaver --timeout 300` and `cachysaver --enable` when ready.
 
@@ -49,10 +49,10 @@ The test installs real Arch packages and builds the actual AUR TerminalTextEffec
 docker run --rm -v "$PWD:/work" archlinux:base-devel bash /work/test-clean-arch.sh
 ```
 
-The test exercises installation, a package-release upgrade from 0.12.11-2 to 0.12.11-3, repeated per-user setup, 300-second delay preservation, custom ASCII preservation, effect discovery, the manual, system updater rejection and pacman removal.
+The test exercises installation, a package-release upgrade from 0.12.11-3 to 0.12.11-4, repeated per-user setup, 300-second delay preservation, custom ASCII preservation, effect discovery, the manual, system updater rejection and pacman removal.
 
 A container validates packaging and command behavior. Fullscreen placement, Noctalia GUI behavior, keyboard dismissal and GPU rendering require a niri desktop session.
 
 ## Before submission
 
-The AUR submission consists of `PKGBUILD`, `.SRCINFO` and `cachysaver-setup`. Do not upload downloaded archives, test logs or binary packages. The maintainer contact matches the repository Git identity. The Delta font is excluded from the AUR binary package because the inspected source headers provide attribution without explicit redistribution terms. See [the font review](FONT-LICENSE.md). The source archive remains the existing upstream release, while the PKGBUILD installs Standard-font assets.
+The AUR submission consists of `PKGBUILD`, `.SRCINFO` and `cachysaver --setup`. Do not upload downloaded archives, test logs or binary packages. The maintainer contact matches the repository Git identity. The Delta font is excluded from the AUR binary package because the inspected source headers provide attribution without explicit redistribution terms. See [the font review](FONT-LICENSE.md). The source archive remains the existing upstream release, while the PKGBUILD installs Standard-font assets.
