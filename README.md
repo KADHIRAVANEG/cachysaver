@@ -41,7 +41,31 @@ Run the installer as your normal user. It checks dependencies before copying fil
 
 Unattended installation requires dependencies to be available already. Without an interactive terminal, missing dependencies cause installation to stop with a message. Declining installation also stops the installer. On other distributions, install the listed dependencies with your package manager first.
 
-## Install with Noctalia (recommended)
+## Install from AUR
+
+CachySaver is available on the [AUR](https://aur.archlinux.org/packages/cachysaver) for Arch Linux and derivatives, including CachyOS. The supported desktop is niri.
+
+With Noctalia installed and running, install the package and configure it as your normal desktop user:
+
+```bash
+paru -S cachysaver
+cachysaver-setup --widget
+```
+
+You can use `yay -S cachysaver` instead. Install Kitty, Foot, or Alacritty if you do not already have a supported terminal. The AUR helper resolves the TerminalTextEffects dependency. Add `kadhiravaneg/cachysaver:toggle` to your Noctalia bar, choose your delay, then enable automatic animations when ready:
+
+```bash
+cachysaver --timeout 300
+cachysaver --enable
+```
+
+The AUR build uses FIGlet **Standard** for its default wordmark. Delta is excluded because its redistribution permission has not been confirmed. For fullscreen preview setup without Noctalia, run `cachysaver-setup` and configure your idle manager separately.
+
+Update with your AUR helper, for example `paru -Syu`, and remove the package with `sudo pacman -R cachysaver` after running `cachysaver --disable`. Per-user settings remain after removal. The package's updater directs you to your package manager.
+
+If switching from a source installation, remove the old user installation first so `~/.local/bin/cachysaver` does not shadow `/usr/bin/cachysaver`. Check the active executable with `readlink -f "$(command -v cachysaver)"`.
+
+## Install from source with Noctalia
 
 From this checkout:
 
@@ -125,10 +149,6 @@ The **ASCII font** makes the large wordmark that TTE animates. These are useful 
 
 At the **Terminal font** prompt, press Enter to keep `FantasqueSansM Nerd Font Mono`. This is the font used to display the ASCII characters in the fullscreen terminal, separate from the ASCII font above. To see installed terminal font families, run `fc-list : family | sort -u`. Use `fc-match "FantasqueSansM Nerd Font Mono"` to check the default on your system.
 
-## Arch package
-
-Build the local package with `makepkg -si`. Its `python-terminaltexteffects` dependency is from the AUR, so install that dependency first if your package manager cannot resolve it. The package installs CachySaver and its Noctalia plugin files under `/usr/share/cachysaver`; run the installer from this checkout afterward for per-user config, the Noctalia widget, and niri wiring.
-
 ## Uninstall
 
 ```bash
@@ -192,4 +212,4 @@ The installer includes the manual. Run `man cachysaver` or `cachysaver --help` f
 
 ## AUR package preparation
 
-A release-based PKGBUILD, per-user setup helper, submission metadata and a clean Arch lifecycle test are available in [packaging/aur](packaging/aur/README.md). The package targets niri on Arch Linux and derivatives. See the [test report](packaging/aur/TESTING.md) for coverage and remaining publication checks.
+A release-based PKGBUILD, per-user setup helper, submission metadata and a clean Arch lifecycle test are available in [packaging/aur](packaging/aur/README.md). The package targets niri on Arch Linux and derivatives. See the [test report](packaging/aur/TESTING.md) for coverage and packaging details.
